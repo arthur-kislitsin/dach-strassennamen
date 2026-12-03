@@ -1,0 +1,457 @@
+{
+ "built": "2026-12-03",
+ "default": "gasse",
+ "features": [
+  {
+   "key": "strasse",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-straße / -strasse",
+    "en": "-straße (street)"
+   },
+   "max": 0.7005,
+   "avg": 0.44071
+  },
+  {
+   "key": "weg",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-weg",
+    "en": "-weg (way)"
+   },
+   "max": 0.4833,
+   "avg": 0.21112
+  },
+  {
+   "key": "gasse",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-gasse",
+    "en": "-gasse (lane)"
+   },
+   "max": 0.3992,
+   "avg": 0.04429
+  },
+  {
+   "key": "platz",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-platz",
+    "en": "-platz (square)"
+   },
+   "max": 0.0436,
+   "avg": 0.01772
+  },
+  {
+   "key": "allee",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-allee",
+    "en": "-allee (avenue)"
+   },
+   "max": 0.0207,
+   "avg": 0.00518
+  },
+  {
+   "key": "ring",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-ring",
+    "en": "-ring (ring road)"
+   },
+   "max": 0.0231,
+   "avg": 0.0079
+  },
+  {
+   "key": "damm",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-damm",
+    "en": "-damm (causeway)"
+   },
+   "max": 0.0132,
+   "avg": 0.00254
+  },
+  {
+   "key": "ufer",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-ufer",
+    "en": "-ufer (riverside)"
+   },
+   "max": 0.0032,
+   "avg": 0.00054
+  },
+  {
+   "key": "graben",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-graben",
+    "en": "-graben (moat, ditch)"
+   },
+   "max": 0.0154,
+   "avg": 0.00425
+  },
+  {
+   "key": "steig",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-steig",
+    "en": "-steig (steep path)"
+   },
+   "max": 0.012,
+   "avg": 0.00189
+  },
+  {
+   "key": "steige",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-steige",
+    "en": "-steige (steep street)"
+   },
+   "max": 0.0077,
+   "avg": 0.00084
+  },
+  {
+   "key": "stieg",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-stieg",
+    "en": "-stieg (path)"
+   },
+   "max": 0.013,
+   "avg": 0.00133
+  },
+  {
+   "key": "zeile",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-zeile",
+    "en": "-zeile (row)"
+   },
+   "max": 0.0094,
+   "avg": 0.00045
+  },
+  {
+   "key": "guertel",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-gürtel",
+    "en": "-gürtel (belt road)"
+   },
+   "max": 0.0004,
+   "avg": 6e-05
+  },
+  {
+   "key": "laende",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-lände",
+    "en": "-lände (riverside quay)"
+   },
+   "max": 0.0027,
+   "avg": 0.00013
+  },
+  {
+   "key": "reihe",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-reihe",
+    "en": "-reihe (row)"
+   },
+   "max": 0.0037,
+   "avg": 0.00042
+  },
+  {
+   "key": "anger",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-anger",
+    "en": "-anger (village green)"
+   },
+   "max": 0.0118,
+   "avg": 0.0021
+  },
+  {
+   "key": "kamp",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-kamp",
+    "en": "-kamp (enclosed field)"
+   },
+   "max": 0.0457,
+   "avg": 0.00775
+  },
+  {
+   "key": "twiete",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-twiete",
+    "en": "-twiete (alley)"
+   },
+   "max": 0.0015,
+   "avg": 0.00032
+  },
+  {
+   "key": "chaussee",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-chaussee",
+    "en": "-chaussee (high road)"
+   },
+   "max": 0.0132,
+   "avg": 0.00111
+  },
+  {
+   "key": "gang",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-gang",
+    "en": "-gang (passage)"
+   },
+   "max": 0.0052,
+   "avg": 0.00061
+  },
+  {
+   "key": "winkel",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-winkel",
+    "en": "-winkel (corner)"
+   },
+   "max": 0.0121,
+   "avg": 0.00307
+  },
+  {
+   "key": "pfad",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-pfad",
+    "en": "-pfad (path)"
+   },
+   "max": 0.0076,
+   "avg": 0.00144
+  },
+  {
+   "key": "markt",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-markt",
+    "en": "-markt (market)"
+   },
+   "max": 0.0083,
+   "avg": 0.0019
+  },
+  {
+   "key": "bogen",
+   "group": "type",
+   "kind": "type",
+   "denom": "t_all",
+   "label": {
+    "de": "-bogen",
+    "en": "-bogen (curve)"
+   },
+   "max": 0.0039,
+   "avg": 0.00058
+  },
+  {
+   "key": "cat_verkehr",
+   "group": "category",
+   "kind": "category",
+   "denom": "t_all",
+   "label": {
+    "de": "Straßenwort (Straße, Weg, Gasse …)",
+    "en": "Street word (Straße, Weg, Gasse …)"
+   },
+   "max": 0.9394,
+   "avg": 0.76436
+  },
+  {
+   "key": "cat_siedlung",
+   "group": "category",
+   "kind": "category",
+   "denom": "t_all",
+   "label": {
+    "de": "Siedlung, Gebäude (Hof, Dorf …)",
+    "en": "Settlement, building (Hof, Dorf …)"
+   },
+   "max": 0.0641,
+   "avg": 0.02484
+  },
+  {
+   "key": "cat_flur",
+   "group": "category",
+   "kind": "category",
+   "denom": "t_all",
+   "label": {
+    "de": "Flurname (Berg, Feld, Matt …)",
+    "en": "Field or terrain name (Berg, Feld, Matt …)"
+   },
+   "max": 0.1368,
+   "avg": 0.07032
+  },
+  {
+   "key": "cat_praep",
+   "group": "category",
+   "kind": "category",
+   "denom": "t_all",
+   "label": {
+    "de": "Nur Präposition (An der Kirche …)",
+    "en": "Preposition only (An der Kirche …)"
+   },
+   "max": 0.1617,
+   "avg": 0.07281
+  },
+  {
+   "key": "prep",
+   "group": "prep",
+   "kind": "has_prep",
+   "denom": "t_all",
+   "label": {
+    "de": "Beginnt mit Präposition (Am, Im …)",
+    "en": "Starts with a preposition (Am, Im …)"
+   },
+   "max": 0.272,
+   "avg": 0.13162
+  },
+  {
+   "key": "dim",
+   "group": "dim",
+   "kind": "diminutive",
+   "denom": "t_gasse",
+   "label": {
+    "de": "Verkleinerte Gassen (Gässchen, Gässle …)",
+    "en": "Diminutive lanes (Gässchen, Gässle …)"
+   },
+   "max": 0.1597,
+   "avg": 0.03746
+  },
+  {
+   "key": "dim_chen",
+   "group": "dim",
+   "kind": "dim_suffix",
+   "denom": "t_dim",
+   "label": {
+    "de": "Gässchen (-chen)",
+    "en": "Gässchen (-chen)"
+   },
+   "max": 0.6285,
+   "avg": 0.44275
+  },
+  {
+   "key": "dim_le",
+   "group": "dim",
+   "kind": "dim_suffix",
+   "denom": "t_dim",
+   "label": {
+    "de": "Gässle (-le)",
+    "en": "Gässle (-le)"
+   },
+   "max": 0.6852,
+   "avg": 0.34811
+  },
+  {
+   "key": "dim_li",
+   "group": "dim",
+   "kind": "dim_suffix",
+   "denom": "t_dim",
+   "label": {
+    "de": "Gässli (-li)",
+    "en": "Gässli (-li)"
+   },
+   "max": 0.3452,
+   "avg": 0.1385
+  },
+  {
+   "key": "dim_l",
+   "group": "dim",
+   "kind": "dim_suffix",
+   "denom": "t_dim",
+   "label": {
+    "de": "Gassl, Gässl (-l)",
+    "en": "Gassl, Gässl (-l)"
+   },
+   "max": 0.1775,
+   "avg": 0.06787
+  },
+  {
+   "key": "dim_erl",
+   "group": "dim",
+   "kind": "dim_suffix",
+   "denom": "t_dim",
+   "label": {
+    "de": "Gasserl (-erl)",
+    "en": "Gasserl (-erl)"
+   },
+   "max": 0.0027,
+   "avg": 0.00277
+  },
+  {
+   "key": "sp_ss",
+   "group": "spelling",
+   "kind": "spelling",
+   "denom": "t_sp",
+   "label": {
+    "de": "-strasse statt -straße",
+    "en": "-strasse instead of -straße"
+   },
+   "max": 0.9648,
+   "avg": 0.0598
+  }
+ ],
+ "levels": {
+  "land": 42,
+  "kreis": 578,
+  "muni": 13822,
+  "h3_5": 2116,
+  "h3_6": 13658
+ }
+}
