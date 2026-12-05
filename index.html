@@ -4,73 +4,143 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Straßennamen im deutschen Sprachraum</title>
-<meta name="description" content="Straße, Weg oder Gasse? Interaktive Karte der Straßennamen in Deutschland, Österreich und der Deutschschweiz, aus OpenStreetMap.">
+<meta name="description" content="Straße, Weg oder Gasse? Ein kleiner Atlas der Straßennamen in Deutschland, Österreich und der Deutschschweiz, aus OpenStreetMap.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4efe6'/%3E%3Cpath d='M6 22h20M6 16h14M6 10h8' stroke='%23b4521f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<!-- fonts from Bunny Fonts (GDPR-friendly mirror of Google Fonts, no tracking) -->
+<link rel="preconnect" href="https://fonts.bunny.net">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=source-serif-4:400,400i,600,700|source-sans-3:400,600,700&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
 <style>
   :root {
-    --bg: #f6f4ef;
-    --panel: #ffffff;
-    --ink: #1f2328;
-    --muted: #5f6670;
-    --line: #e3dfd6;
-    --accent: #2b4f7e;
-    --accent-soft: #e8eef6;
-    --nodata: #c9c5bd;
-    --shadow: 0 1px 2px rgba(0,0,0,.06), 0 6px 24px rgba(0,0,0,.08);
-    --font: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --paper: #f4efe6;
+    --card: #fbf8f2;
+    --ink: #2a241e;
+    --muted: #7a6f63;
+    --line: #ddd3c4;
+    --accent: #b4521f;
+    --accent-soft: #f3e2d3;
+    --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
+    --sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --hatch: repeating-linear-gradient(135deg, #e6dfd2 0 3px, #c9bfae 3px 4px);
   }
   * { box-sizing: border-box; }
-  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font: 14px/1.45 var(--font); }
+  html, body { margin: 0; height: 100%; background: var(--paper); color: var(--ink); font: 15px/1.5 var(--sans); }
   #map { position: absolute; inset: 0; }
+  button { font: inherit; color: inherit; }
 
+  /* ---------- panel ---------- */
   .panel {
-    position: absolute; z-index: 2; top: 16px; left: 16px; width: 340px; max-height: calc(100% - 32px);
-    overflow: auto; background: var(--panel); border-radius: 12px; box-shadow: var(--shadow); padding: 18px 18px 14px;
+    position: absolute; z-index: 2; top: 18px; left: 18px; bottom: 18px; width: 380px;
+    display: flex; flex-direction: column; background: var(--card);
+    border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(60,40,20,.04), 0 10px 30px rgba(60,40,20,.10);
   }
-  .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-  h1 { font-size: 18px; line-height: 1.25; margin: 0 0 6px; letter-spacing: -.01em; }
-  .sub { color: var(--muted); margin: 0 0 14px; }
-  .lang { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; overflow: hidden; flex: none; }
-  .lang button { border: 0; background: none; font: 600 12px var(--font); padding: 4px 9px; cursor: pointer; color: var(--muted); }
-  .lang button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .scroll { overflow: auto; padding: 22px 24px 8px; flex: 1; }
+  .kicker { font: 600 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+            display: flex; justify-content: space-between; align-items: center; }
+  h1 { font: 700 27px/1.12 var(--serif); margin: 8px 0 10px; letter-spacing: -.01em; }
+  .lede { font: 400 16px/1.5 var(--serif); margin: 0 0 18px; color: #3d352d; }
+  .lang { display: inline-flex; gap: 2px; }
+  .lang button { border: 0; background: none; font: 600 11.5px var(--sans); letter-spacing: .08em; padding: 2px 5px;
+                 cursor: pointer; color: var(--muted); }
+  .lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-  label.field { display: block; font-weight: 600; font-size: 12px; text-transform: uppercase; letter-spacing: .04em;
-                color: var(--muted); margin: 14px 0 6px; }
-  select { width: 100%; font: 15px var(--font); padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px;
-           background: #fff; color: var(--ink); }
-  .seg { display: flex; background: var(--bg); border-radius: 8px; padding: 3px; gap: 3px; }
-  .seg button { flex: 1; border: 0; background: none; font: 500 13px var(--font); padding: 7px 6px; border-radius: 6px;
-                cursor: pointer; color: var(--muted); }
-  .seg button[aria-pressed="true"] { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgba(0,0,0,.08); }
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  .tabs button { border: 0; background: none; padding: 0 0 8px; cursor: pointer; font: 600 13px var(--sans);
+                 letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
+  .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
 
-  .legend { margin-top: 16px; }
-  .bar { height: 12px; border-radius: 3px; }
-  .ticks { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 4px;
-           font-variant-numeric: tabular-nums; }
-  .avg, .nodata-key { font-size: 12px; color: var(--muted); margin-top: 8px; display: flex; align-items: center; gap: 6px; }
-  .swatch { width: 14px; height: 10px; border-radius: 2px; background: var(--nodata); display: inline-block; }
-  .note { font-size: 12.5px; color: var(--muted); margin: 14px 0 0; border-top: 1px solid var(--line); padding-top: 12px; }
-  .note b { color: var(--ink); font-weight: 600; }
-  .foot { font-size: 11.5px; color: var(--muted); margin-top: 12px; }
-  .foot a { color: inherit; }
+  /* stories */
+  .story { border-bottom: 1px solid var(--line); }
+  .story > button { display: flex; gap: 12px; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; padding: 11px 0; }
+  .story .no { font: 600 15px var(--serif); color: var(--accent); min-width: 16px; }
+  .story .st { font: 600 17px/1.3 var(--serif); }
+  .story:hover .st { color: var(--accent); }
+  .story .body { display: none; padding: 0 0 14px 28px; font: 15.5px/1.55 var(--serif); color: #3d352d; }
+  .story.open .body { display: block; }
+  .story.open .st { color: var(--accent); }
+  .body p { margin: 0 0 8px; }
+  .body .hint { font: italic 14px/1.45 var(--serif); color: var(--muted); }
+  .chip { border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 3px;
+          font: 600 13.5px var(--sans); padding: 0 6px; cursor: pointer; line-height: 1.5; }
+  .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
 
-  .maplibregl-popup-content { font: 13px/1.45 var(--font); border-radius: 10px; padding: 12px 14px; box-shadow: var(--shadow); min-width: 220px; }
-  .pp-name { font-weight: 700; font-size: 15px; }
-  .pp-level { color: var(--muted); font-size: 12px; margin-bottom: 8px; }
-  .pp-feat { font-weight: 600; margin-bottom: 4px; }
+  /* explore */
+  label.field { display: block; font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .1em;
+                color: var(--muted); margin: 4px 0 6px; }
+  select { width: 100%; font: 16px var(--serif); padding: 7px 8px; border: 1px solid var(--line); border-radius: 2px;
+           background: #fff; color: var(--ink); margin-bottom: 14px; }
+  .seg { display: flex; border: 1px solid var(--line); border-radius: 2px; }
+  .seg button { flex: 1; border: 0; background: none; font: 600 14px var(--sans); padding: 7px 6px; cursor: pointer; color: var(--muted); }
+  .seg button + button { border-left: 1px solid var(--line); }
+  .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+
+  /* legend (always visible at the bottom of the panel) */
+  .legend { border-top: 1px solid var(--line); padding: 14px 24px 12px; background: var(--card); }
+  .lg-title { font: 600 16px/1.3 var(--serif); margin-bottom: 2px; }
+  .lg-sub { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+  .lg-mode { margin-bottom: 12px; }
+  .bar-wrap { position: relative; padding-top: 12px; }
+  .bar { height: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
+  .avg-mark { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--ink); line-height: 1; }
+  .avg-mark::after { content: ""; display: block; width: 1px; height: 18px; background: var(--ink); margin: 2px auto 0; }
+  .ticks { position: relative; height: 16px; font-size: 12px; color: var(--muted); margin-top: 3px; font-variant-numeric: tabular-nums; }
+  .ticks span { position: absolute; transform: translateX(-50%); white-space: nowrap; }
+  .ticks span:first-child { transform: none; }
+  .ticks span:last-child { transform: translateX(-100%); }
+  .ends { display: flex; justify-content: space-between; font: italic 13px var(--serif); color: var(--muted); margin-top: 2px; }
+  .lg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .swatch { width: 16px; height: 11px; background: var(--hatch); display: inline-block; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.08); }
+  .note { font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 14px 0 0; }
+  .note b { color: var(--ink); }
+
+  .actions { display: flex; gap: 16px; border-top: 1px solid var(--line); padding: 10px 24px; font-size: 13px; }
+  .actions button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); text-decoration: underline;
+                    text-decoration-color: var(--line); text-underline-offset: 3px; }
+  .actions button:hover { color: var(--accent); }
+
+  /* about dialog */
+  dialog { max-width: 560px; width: calc(100% - 32px); border: 1px solid var(--line); background: var(--card); color: var(--ink);
+           padding: 28px 32px; box-shadow: 0 20px 60px rgba(60,40,20,.25); }
+  dialog::backdrop { background: rgba(42,36,30,.35); }
+  dialog h2 { font: 700 23px var(--serif); margin: 0 0 12px; }
+  dialog h3 { font: 600 12px var(--sans); text-transform: uppercase; letter-spacing: .1em; color: var(--accent); margin: 18px 0 4px; }
+  dialog p { font: 15.5px/1.55 var(--serif); margin: 0 0 8px; }
+  dialog a { color: var(--accent); }
+  dialog .close { position: absolute; top: 14px; right: 16px; border: 0; background: none; font-size: 24px; cursor: pointer; color: var(--muted); }
+
+  /* popup */
+  .maplibregl-popup-content { font: 14px/1.45 var(--sans); border-radius: 0; padding: 14px 16px 12px; background: var(--card);
+                              border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(60,40,20,.15); min-width: 240px; }
+  .maplibregl-popup-tip { border-top-color: var(--card) !important; border-bottom-color: var(--card) !important; }
+  .maplibregl-popup-close-button { font-size: 18px; color: var(--muted); padding: 2px 8px; }
+  .pp-name { font: 700 18px/1.2 var(--serif); padding-right: 14px; }
+  .pp-level { color: var(--muted); font-size: 12.5px; margin: 2px 0 10px; }
+  .pp-feat { font: 600 14.5px var(--serif); margin-bottom: 4px; }
+  .pp-big { font: 700 24px/1.1 var(--serif); color: var(--accent); }
+  .pp-big small { font: 13px var(--sans); color: var(--muted); }
   .pp-row { display: flex; justify-content: space-between; gap: 16px; font-variant-numeric: tabular-nums; }
   .pp-row span:first-child { color: var(--muted); }
   .pp-row span:last-child { white-space: nowrap; text-align: right; }
-  .pp-sep { border-top: 1px solid var(--line); margin: 8px 0; }
-  .pp-names { color: var(--ink); }
+  .pp-sep { border-top: 1px solid var(--line); margin: 9px 0; }
+  .pp-names { font-family: var(--serif); }
+  .pp-names i { color: var(--muted); font-style: normal; font-family: var(--sans); font-size: 12.5px; }
 
-  @media (max-width: 640px) {
-    .panel { top: auto; bottom: 0; left: 0; right: 0; width: auto; max-height: 46vh; border-radius: 14px 14px 0 0; padding: 14px 16px; }
-    h1 { font-size: 16px; }
-    .sub { display: none; }
-    .maplibregl-ctrl-bottom-right { bottom: 46vh; }
+  .maplibregl-ctrl-attrib { background: rgba(244,239,230,.85) !important; font: 11px var(--sans); }
+  .toast { position: absolute; z-index: 5; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--ink); color: #fff;
+           padding: 7px 14px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; }
+  .toast.on { opacity: 1; }
+
+  @media (max-width: 700px) {
+    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52vh; border-width: 1px 0 0; }
+    .scroll { padding: 16px 18px 6px; }
+    h1 { font-size: 21px; margin: 4px 0 6px; }
+    .lede { font-size: 15px; margin-bottom: 12px; }
+    .legend, .actions { padding-left: 18px; padding-right: 18px; }
+    .legend { padding-top: 10px; padding-bottom: 8px; }
+    .lg-sub { display: none; }
+    .maplibregl-ctrl-bottom-right { bottom: 52vh; }
   }
 </style>
 </head>
@@ -78,106 +148,208 @@
 <div id="map" role="region" aria-label="Karte"></div>
 
 <aside class="panel">
-  <div class="top">
-    <div>
-      <h1 data-i18n="title"></h1>
+  <div class="scroll">
+    <div class="kicker"><span data-i18n="kicker"></span>
+      <span class="lang" role="group" aria-label="Sprache / Language"><button data-lang="de">DE</button><button data-lang="en">EN</button></span>
     </div>
-    <div class="lang" role="group" aria-label="Sprache / Language">
-      <button data-lang="de">DE</button><button data-lang="en">EN</button>
+    <h1 data-i18n="title"></h1>
+    <p class="lede" data-i18n="lede"></p>
+
+    <div class="tabs" role="tablist">
+      <button role="tab" data-tab="stories" data-i18n="tab_stories"></button>
+      <button role="tab" data-tab="explore" data-i18n="tab_explore"></button>
     </div>
-  </div>
-  <p class="sub" data-i18n="subtitle"></p>
 
-  <label class="field" for="feature" data-i18n="feature"></label>
-  <select id="feature"></select>
+    <div id="tab-stories"></div>
 
-  <label class="field" data-i18n="metric"></label>
-  <div class="seg" id="metric">
-    <button data-v="share" data-i18n="share"></button>
-    <button data-v="lq" data-i18n="lq"></button>
-  </div>
-
-  <label class="field" data-i18n="units"></label>
-  <div class="seg" id="units">
-    <button data-v="admin" data-i18n="admin"></button>
-    <button data-v="hex" data-i18n="hex"></button>
+    <div id="tab-explore" hidden>
+      <label class="field" for="feature" data-i18n="feature"></label>
+      <select id="feature"></select>
+      <label class="field" data-i18n="metric"></label>
+      <div class="seg" id="metric">
+        <button data-v="share" data-i18n="share"></button>
+        <button data-v="lq" data-i18n="lq"></button>
+      </div>
+      <p class="note" id="note"></p>
+    </div>
   </div>
 
   <div class="legend">
-    <div class="bar" id="bar"></div>
+    <div class="lg-title" id="lg-title"></div>
+    <div class="lg-sub" id="lg-sub"></div>
+    <div class="bar-wrap"><div class="avg-mark" id="avg-mark"></div><div class="bar" id="bar"></div></div>
     <div class="ticks" id="ticks"></div>
-    <div class="avg" id="avg"></div>
-    <div class="nodata-key"><span class="swatch"></span><span data-i18n="nodata"></span></div>
+    <div class="ends" id="ends"></div>
+    <div class="lg-foot"><span><span class="swatch"></span><span data-i18n="nodata"></span></span><span id="lg-level"></span></div>
   </div>
 
-  <p class="note" id="note"></p>
-  <div class="foot" id="foot"></div>
+  <div class="actions">
+    <button id="btn-about" data-i18n="about"></button>
+    <button id="btn-share" data-i18n="copy"></button>
+    <button id="btn-reset" data-i18n="reset"></button>
+  </div>
 </aside>
 
+<dialog id="about">
+  <button class="close" aria-label="close" onclick="this.closest('dialog').close()">×</button>
+  <div id="about-body"></div>
+</dialog>
+<div class="toast" id="toast"></div>
+
 <script>
-// ---------- texts ----------
+// =====================================================================
+// Texts
+// =====================================================================
+const REPO = "https://github.com/arthur-kislitsin/dach-strassennamen";
 const T = {
   de: {
-    title: "Straßennamen im deutschen Sprachraum",
-    subtitle: "Straße, Weg oder Gasse? Wo welche Namen typisch sind – in Deutschland, Österreich und der Deutschschweiz.",
-    feature: "Merkmal", metric: "Darstellung", units: "Gebiete",
-    share: "Anteil", lq: "Lagequotient", admin: "Verwaltung", hex: "Sechsecke",
+    kicker: "Ein kleiner Atlas",
+    title: "Straße, Weg oder Gasse?",
+    lede: "Wie Straßen im deutschen Sprachraum heißen – in Deutschland, Österreich und der Deutschschweiz, aus über einer Million Straßennamen.",
+    tab_stories: "Geschichten", tab_explore: "Karte erkunden",
+    feature: "Merkmal", metric: "Darstellung",
+    share: "Anteil", lq: "Im Vergleich",
     nodata: "keine Daten",
     groups: { type: "Straßentyp", category: "Art des Namens", prep: "Präposition", dim: "Verkleinerte Gasse", spelling: "Schreibung" },
-    avg: v => `Durchschnitt im deutschen Sprachraum: ${v}`,
-    note_share: "<b>Anteil</b> der Straßen mit diesem Merkmal. Bei kleinen Gemeinden wird der Wert zum Durchschnitt hin geglättet, damit drei Straßen kein Extrem ergeben.",
-    note_lq: "<b>Lagequotient</b>: wie viel häufiger als im Durchschnitt. ×2 heißt doppelt so häufig, ×0,5 halb so häufig.",
-    note_units: "Beim Hineinzoomen: Bundesländer und Kantone → Kreise und Bezirke → Gemeinden.",
-    note_units_hex: "Gleich große Sechsecke (≈ 250 km², beim Hineinzoomen ≈ 36 km²), unabhängig von Grenzen.",
+    lg_share: d => `Anteil ${d}`,
+    lg_lq: "Im Vergleich zum Durchschnitt des Sprachraums",
+    lg_avg: "Ø",
+    lg_avg_text: v => `Durchschnitt: ${v}`,
+    ends_lq: ["seltener", "häufiger"],
+    note_share: "<b>Anteil</b>: welcher Teil der Straßen dieses Merkmal hat. Bei kleinen Gemeinden wird der Wert zum Durchschnitt hin geglättet, damit drei Straßen kein Extrem ergeben.",
+    note_lq: "<b>Im Vergleich</b>: Anteil hier geteilt durch den Anteil im ganzen deutschen Sprachraum (in der Statistik: <i>Lagequotient</i>). ×2 heißt doppelt so häufig, ×0,5 halb so häufig.",
+    note_zoom: "Beim Hineinzoomen: Bundesländer und Kantone → Kreise und Bezirke → Gemeinden. Ein Klick zeigt die Zahlen.",
     denom: { t_all: "aller Straßen", t_gasse: "der Gassen", t_dim: "der verkleinerten Gassen", t_sp: "der -straße/-strasse-Namen" },
-    levels: { land: "Bundesland / Kanton", kreis: "Kreis / Bezirk", muni: "Gemeinde", h3_5: "Sechseck ≈ 250 km²", h3_6: "Sechseck ≈ 36 km²" },
-    pp_share: "Anteil", pp_smooth: "geglättet", pp_lq: "Lagequotient", pp_of: (n, t) => `${n} von ${t}`,
-    pp_top: "Häufigster Typ", pp_over: "Häufiger als anderswo", pp_names: "Namensgeber, die hier häufiger sind als anderswo",
-    foot: d => `Daten: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap-Mitwirkende</a> (ODbL), Stand ${d}. Grundkarte: OpenFreeMap, © OpenMapTiles.`,
+    levels: { land: "Bundesland / Kanton", kreis: "Kreis / Bezirk", muni: "Gemeinde" },
+    pp_share: "Anteil", pp_smooth: "geglättet", pp_lq: "im Vergleich", pp_of: (n, t) => `${n} von ${t}`,
+    pp_streets: "Straßen",
+    pp_top: "Häufigster Typ", pp_over: "Über dem Durchschnitt", pp_names: "Überdurchschnittlich häufige Namensgeber",
+    about: "Über das Projekt", copy: "Link kopieren", copied: "Link kopiert", reset: "Gesamtansicht",
+    attribution: "© OpenStreetMap-Mitwirkende · Grundkarte © OpenFreeMap, OpenMapTiles",
+    about_html: d => `
+      <h2>Über das Projekt</h2>
+      <p>Dieser Atlas zeigt, mit welchen Wörtern Straßen im deutschen Sprachraum benannt werden: ob eine Straße
+      <i>-straße</i>, <i>-weg</i> oder <i>-gasse</i> heißt, wie man eine kleine Gasse nennt und wo Namen mit einer
+      Präposition beginnen.</p>
+      <h3>Daten</h3>
+      <p>Alle benannten Straßen aus <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), Stand ${d},
+      in Deutschland, Österreich und den deutschsprachigen Kantonen der Schweiz. Gemeinde- und Kreisgrenzen ebenfalls aus OpenStreetMap.</p>
+      <h3>Methode</h3>
+      <p>Jeder Straßenname zählt pro Gemeinde einmal. Der Typ ergibt sich aus der Endung (<i>Lindenstraße</i> → Straße,
+      <i>Kirchgässle</i> → Gasse, verkleinert mit -le). Bei kleinen Gemeinden werden die Anteile zum Durchschnitt hin geglättet.
+      Der Vergleich (<i>Lagequotient</i>) teilt den Anteil vor Ort durch den Anteil im ganzen Sprachraum.</p>
+      <h3>Karte</h3>
+      <p>Artur Kislitsyn · Code und Methode auf <a href="${REPO}">GitHub</a>.
+      Grundkarte: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Schriften: Source Serif 4, Source Sans 3.</p>`,
   },
   en: {
-    title: "Street names across the German-speaking world",
-    subtitle: "Straße, Weg or Gasse? Where which names are typical – in Germany, Austria and German-speaking Switzerland.",
-    feature: "Feature", metric: "Show", units: "Areas",
-    share: "Share", lq: "Location quotient", admin: "Administrative", hex: "Hexagons",
+    kicker: "A small atlas",
+    title: "Straße, Weg or Gasse?",
+    lede: "What streets are called across the German-speaking world – in Germany, Austria and German-speaking Switzerland, from more than a million street names.",
+    tab_stories: "Stories", tab_explore: "Explore the map",
+    feature: "Feature", metric: "Show",
+    share: "Share", lq: "Vs. average",
     nodata: "no data",
     groups: { type: "Street type", category: "Kind of name", prep: "Preposition", dim: "Diminutive of Gasse", spelling: "Spelling" },
-    avg: v => `Average across the German-speaking area: ${v}`,
-    note_share: "<b>Share</b> of streets with this feature. For small municipalities the value is pulled towards the average, so that three streets do not make an extreme.",
-    note_lq: "<b>Location quotient</b>: how much more frequent than on average. ×2 means twice as common, ×0.5 half as common.",
-    note_units: "Zooming in: states and cantons → districts → municipalities.",
-    note_units_hex: "Equal-sized hexagons (≈ 250 km², ≈ 36 km² when zoomed in), independent of borders.",
+    lg_share: d => `Share ${d}`,
+    lg_lq: "Compared with the average of the German-speaking area",
+    lg_avg: "Ø",
+    lg_avg_text: v => `Average: ${v}`,
+    ends_lq: ["rarer", "more common"],
+    note_share: "<b>Share</b>: the part of the streets that has this feature. For small municipalities the value is pulled towards the average, so that three streets do not make an extreme.",
+    note_lq: "<b>Vs. average</b>: the share here divided by the share across the whole German-speaking area (in statistics: the <i>location quotient</i>). ×2 means twice as common, ×0.5 half as common.",
+    note_zoom: "Zooming in: states and cantons → districts → municipalities. Click for the numbers.",
     denom: { t_all: "of all streets", t_gasse: "of lanes (-gasse)", t_dim: "of diminutive lanes", t_sp: "of -straße/-strasse names" },
-    levels: { land: "State / canton", kreis: "District", muni: "Municipality", h3_5: "Hexagon ≈ 250 km²", h3_6: "Hexagon ≈ 36 km²" },
-    pp_share: "Share", pp_smooth: "smoothed", pp_lq: "Location quotient", pp_of: (n, t) => `${n} of ${t}`,
-    pp_top: "Most frequent type", pp_over: "More common than elsewhere", pp_names: "Name sources more common here than elsewhere",
-    foot: d => `Data: © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> (ODbL), as of ${d}. Base map: OpenFreeMap, © OpenMapTiles.`,
+    levels: { land: "State / canton", kreis: "District", muni: "Municipality" },
+    pp_share: "Share", pp_smooth: "smoothed", pp_lq: "vs. average", pp_of: (n, t) => `${n} of ${t}`,
+    pp_streets: "streets",
+    pp_top: "Most frequent type", pp_over: "Above average", pp_names: "Name sources above average",
+    about: "About", copy: "Copy link", copied: "Link copied", reset: "Full view",
+    attribution: "© OpenStreetMap contributors · Base map © OpenFreeMap, OpenMapTiles",
+    about_html: d => `
+      <h2>About this project</h2>
+      <p>This atlas shows which words streets are named with across the German-speaking world: whether a street is a
+      <i>-straße</i>, a <i>-weg</i> or a <i>-gasse</i>, what a small lane is called, and where names start with a preposition.</p>
+      <h3>Data</h3>
+      <p>All named streets from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), as of ${d},
+      in Germany, Austria and the German-speaking cantons of Switzerland. Municipal and district boundaries also from OpenStreetMap.</p>
+      <h3>Method</h3>
+      <p>Each street name counts once per municipality. The type comes from the ending (<i>Lindenstraße</i> → Straße,
+      <i>Kirchgässle</i> → Gasse, diminutive with -le). For small municipalities shares are pulled towards the average.
+      The comparison (<i>location quotient</i>) divides the local share by the share across the whole area.</p>
+      <h3>Map</h3>
+      <p>Artur Kislitsyn · code and method on <a href="${REPO}">GitHub</a>.
+      Base map: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Fonts: Source Serif 4, Source Sans 3.</p>`,
   },
 };
 
-// ---------- colours ----------
-const SHARE_COLORS = ["#f4f1e6", "#d6e6cf", "#97cdbb", "#56a3b3", "#336a9a", "#253a6e"];
-const LQ_STOPS = [[0.25, "#3b6ea8"], [0.5, "#9fbbdb"], [1, "#f1eee8"], [2, "#f2a76b"], [4, "#cf4a16"], [8, "#7a1f0c"]];
-const NODATA = "#c9c5bd";
+// =====================================================================
+// Stories. {key|label} becomes a button that switches the map to that feature.
+// view: [lon, lat, zoom]
+// =====================================================================
+const STORIES = [
+  { id: "gasse", f: "gasse", m: "share", view: [14.2, 48.6, 5.9],
+    de: { t: "Wo die Gasse zu Hause ist",
+          b: ["In den meisten Gegenden Deutschlands ist die Gasse selten. Nach Südosten wird sie häufiger – und in Ostösterreich ist sie Alltag: In Wien enden fast zwei von drei Straßennamen auf -gasse, in Wiener Neustadt noch mehr.",
+              "<span class='hint'>Hineinzoomen und auf eine Gemeinde klicken, um die Zahlen zu sehen.</span>"] },
+    en: { t: "Where the Gasse is at home",
+          b: ["In most of Germany a Gasse (lane) is rare. It becomes more common towards the south-east – and in eastern Austria it is everyday: in Vienna almost two out of three street names end in -gasse, in Wiener Neustadt even more.",
+              "<span class='hint'>Zoom in and click a municipality to see the numbers.</span>"] } },
+  { id: "dim", f: "dim_le", m: "share", view: [10.6, 48.4, 5.6],
+    de: { t: "Gässchen, Gässle, Gässli, Gassl",
+          b: ["Wie man eine kleine Gasse nennt, verrät die Gegend: {dim_chen|-chen} in der Mitte und im Westen, {dim_le|-le} in Baden-Württemberg, {dim_li|-li} in der Schweiz, {dim_l|-l} in Österreich.",
+              "Bayern ist gemischt – Franken, Schwaben und Altbayern folgen jeweils ihrem eigenen Muster."] },
+    en: { t: "Gässchen, Gässle, Gässli, Gassl",
+          b: ["What a small lane is called depends on the region: {dim_chen|-chen} in the centre and west, {dim_le|-le} in Baden-Württemberg, {dim_li|-li} in Switzerland, {dim_l|-l} in Austria.",
+              "Bavaria is mixed – Franconia, Swabia and Old Bavaria each follow their own pattern."] } },
+  { id: "prep", f: "prep", m: "lq", view: [8.0, 50.2, 6.0],
+    de: { t: "Am Hang, Im Winkel, Auf der Höhe",
+          b: ["Manche Straßennamen beginnen mit einer Präposition statt mit einem Namen. Solche Namen häufen sich nicht im Norden, sondern im Westen und in der Mitte Deutschlands: im Saarland, an der Mosel, in der Eifel und im Sauerland."] },
+    en: { t: "Am Hang, Im Winkel, Auf der Höhe",
+          b: ["Some street names start with a preposition – ‘On the slope’, ‘In the corner’. Such names cluster not in the north but in western and central Germany: in Saarland, along the Moselle, in the Eifel and the Sauerland."] } },
+  { id: "ss", f: "sp_ss", m: "share", view: [9.0, 47.6, 6.3],
+    de: { t: "Strasse ohne ß",
+          b: ["In der Schweiz schreibt man kein ß. Auf der Karte ergibt das eine der schärfsten Grenzen: Bahnhofstraße nördlich von Rhein und Bodensee, Bahnhofstrasse südlich davon."] },
+    en: { t: "Strasse without ß",
+          b: ["Swiss German spelling has no ß. On the map this gives one of the sharpest borders: Bahnhofstraße north of the Rhine and Lake Constance, Bahnhofstrasse south of it."] } },
+  { id: "guertel", f: "guertel", m: "lq", view: [15.4, 50.0, 5.7],
+    de: { t: "Ein Gürtel für Wien",
+          b: ["Der Gürtel umschließt in Wien die inneren Bezirke. Als Straßenwort ist -gürtel im deutschen Sprachraum selten – wo es doch vorkommt, lohnt ein Klick, etwa in Forst (Lausitz)."] },
+    en: { t: "A belt for Vienna",
+          b: ["In Vienna the Gürtel (belt) rings the inner districts. As a street word, -gürtel is rare across the German-speaking area – where it does occur, it is worth a click, for example in Forst (Lausitz)."] } },
+];
+const HOME = [11.0, 49.6, 5.15];
 
-// ---------- layers per unit mode: [level, minzoom, maxzoom] ----------
-const MODES = {
-  admin: [["land", 0, 5.5], ["kreis", 5.5, 8.5], ["muni", 8.5, 24]],
-  hex:   [["h3_5", 0, 7], ["h3_6", 7, 24]],
-};
-const ALL_LEVELS = ["land", "kreis", "muni", "h3_5", "h3_6"];
+// =====================================================================
+// Colours: warm = more, blue = less (in both scales)
+// =====================================================================
+const SHARE_COLORS = ["#f6efe2", "#f4d7b0", "#eeb27c", "#dd824b", "#bc5628", "#8a3315", "#58200d"];
+const LQ_STOPS = [[0.25, "#2f6597"], [0.5, "#94b5d3"], [1, "#efe8dc"], [2, "#efae79"], [4, "#cc5a26"], [8, "#7b2711"]];
+const NODATA = "#e6dfd2";
+const MIN_LQ = 1.5;   // "above average" means at least 1.5 times the average
 
-// ---------- state (URL ?f=…&m=…&u=…&lang=…) ----------
+const PAPER = "#f4efe6", WATER = "#c8d5d7", INK = "#3b2f25";
+
+// layers: [level, minzoom, maxzoom]
+const LEVELS = [["land", 0, 5.5], ["kreis", 5.5, 8.5], ["muni", 8.5, 24]];
+const LEVEL_IDS = LEVELS.map(([l]) => l);
+
+// =====================================================================
+// State (URL ?f=…&m=…&s=…&lang=…, map view in #map=…)
+// =====================================================================
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") || safeGet("lang") || "de";
 if (!T[lang]) lang = "de";
-const state = { f: params.get("f"), m: params.get("m") === "lq" ? "lq" : "share", u: params.get("u") === "hex" ? "hex" : "admin" };
+const state = { f: params.get("f"), m: params.get("m") === "lq" ? "lq" : "share", s: params.get("s"),
+                tab: params.get("f") && !params.get("s") ? "explore" : "stories" };
 let CONFIG = null, FEAT = {};
 
 function safeGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
 function safeSet(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
 function saveUrl() {
-  const p = new URLSearchParams({ f: state.f, m: state.m, u: state.u });
+  const p = new URLSearchParams();
+  if (state.s) p.set("s", state.s);
+  p.set("f", state.f); p.set("m", state.m);
   if (lang !== "de") p.set("lang", lang);
   history.replaceState(null, "", `?${p}${location.hash}`);
 }
@@ -185,15 +357,42 @@ const pct = (v, digits) => (v == null ? "–" : new Intl.NumberFormat(lang, { st
 const num = v => new Intl.NumberFormat(lang).format(v);
 const times = v => "×" + new Intl.NumberFormat(lang, { maximumFractionDigits: v < 10 ? 2 : 1 }).format(v);
 
-// ---------- map ----------
-const protocol = new pmtiles.Protocol();
-maplibregl.addProtocol("pmtiles", protocol.tile);
-const tilesUrl = "pmtiles://" + new URL("data/streets.pmtiles", location.href).href;
-
-// Base map: OpenFreeMap "Positron" (free, no API key, no cookies). If it cannot be loaded,
-// the map still works on a plain background.
+// =====================================================================
+// Base map: OpenFreeMap "Positron" (free, no API key), stripped down to an atlas look:
+// paper, water, rivers, country borders and place names. Everything else is removed.
+// =====================================================================
 const BASE_STYLE = "https://tiles.openfreemap.org/styles/positron";
-const FALLBACK_STYLE = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": "#f6f4ef" } }] };
+const FALLBACK_STYLE = { version: 8, sources: {}, layers: [{ id: "bg", type: "background", paint: { "background-color": PAPER } }] };
+
+function atlasStyle(s) {
+  const keep = [];
+  for (const l of s.layers) {
+    const sl = l["source-layer"];
+    if (l.type === "background") {
+      l.paint = { "background-color": PAPER };
+    } else if (sl === "water" && l.type === "fill") {
+      l.paint = { "fill-color": WATER };
+    } else if (sl === "waterway" && l.type === "line") {
+      l.minzoom = 7;
+      l.paint = { "line-color": "#b3c5c9", "line-width": ["interpolate", ["linear"], ["zoom"], 7, 0.4, 12, 1.4] };
+    } else if (l.id === "boundary_2") {
+      l.paint = { "line-color": "#6d5f50", "line-width": ["interpolate", ["linear"], ["zoom"], 3, 0.7, 9, 1.6] };
+    } else if (sl === "place" && /^label_(city|town|village|country)/.test(l.id)) {
+      const country = l.id.startsWith("label_country");
+      if (l.id === "label_town") l.minzoom = 7.5;
+      if (l.id === "label_village") l.minzoom = 10;
+      l.layout = { ...l.layout, "text-letter-spacing": country ? 0.25 : 0.02 };
+      if (country) l.layout["text-transform"] = "uppercase";
+      delete l.layout["icon-image"];
+      l.paint = { "text-color": country ? "#8b7b69" : INK, "text-halo-color": "rgba(251,248,242,.9)", "text-halo-width": 1.4, "text-halo-blur": 0.3 };
+    } else if (sl === "water_name" && l.type === "symbol" && /point/.test(l.id)) {
+      l.paint = { "text-color": "#5f7c83", "text-halo-color": "rgba(251,248,242,.7)", "text-halo-width": 1 };
+    } else continue;
+    keep.push(l);
+  }
+  s.layers = keep;
+  return s;
+}
 
 async function loadBaseStyle() {
   try {
@@ -202,55 +401,67 @@ async function loadBaseStyle() {
     const r = await fetch(BASE_STYLE, { signal: ctrl.signal });
     clearTimeout(timer);
     if (!r.ok) throw new Error(r.status);
-    return await r.json();
+    return atlasStyle(await r.json());
   } catch (e) {
     console.warn("Base map not available, using plain background", e);
     return FALLBACK_STYLE;
   }
 }
 
+const protocol = new pmtiles.Protocol();
+maplibregl.addProtocol("pmtiles", protocol.tile);
+const tilesUrl = "pmtiles://" + new URL("data/streets.pmtiles", location.href).href;
 let map = null;
 
-function colorExpr() {
-  const f = FEAT[state.f];
-  if (state.m === "share") {
-    const prop = "s_" + f.key, max = f.max, n = SHARE_COLORS.length - 1;
-    const stops = SHARE_COLORS.flatMap((c, i) => [max * i / n, c]);
-    return ["case", ["has", prop], ["interpolate", ["linear"], ["get", prop], ...stops], NODATA];
-  }
-  const prop = "q_" + f.key;
-  const stops = LQ_STOPS.flatMap(([v, c]) => [Math.log(v), c]);
-  return ["case", ["has", prop], ["interpolate", ["linear"], ["ln", ["max", ["get", prop], 0.01]], ...stops], NODATA];
+function hatchImage() {
+  const n = 8, c = document.createElement("canvas");
+  c.width = c.height = n;
+  const g = c.getContext("2d");
+  g.fillStyle = NODATA; g.fillRect(0, 0, n, n);
+  g.strokeStyle = "#c4b9a7"; g.lineWidth = 1;
+  g.beginPath(); g.moveTo(0, n); g.lineTo(n, 0); g.moveTo(-1, 1); g.lineTo(1, -1); g.moveTo(n - 1, n + 1); g.lineTo(n + 1, n - 1); g.stroke();
+  return g.getImageData(0, 0, n, n);
 }
 
-function firstLayer(test) {
-  return map.getStyle().layers.find(test)?.id;
+function prop() { return (state.m === "share" ? "s_" : "q_") + state.f; }
+
+function colorExpr() {
+  const f = FEAT[state.f], p = prop();
+  if (state.m === "share") {
+    const n = SHARE_COLORS.length - 1;
+    const stops = SHARE_COLORS.flatMap((c, i) => [f.max * i / n, c]);
+    return ["case", ["has", p], ["interpolate", ["linear"], ["get", p], ...stops], NODATA];
+  }
+  const stops = LQ_STOPS.flatMap(([v, c]) => [Math.log(v), c]);
+  return ["case", ["has", p], ["interpolate", ["linear"], ["ln", ["max", ["get", p], 0.01]], ...stops], NODATA];
 }
+
+function firstLayer(test) { return map.getStyle().layers.find(test)?.id; }
 
 function addLayers() {
-  map.addSource("streets", { type: "vector", url: tilesUrl, attribution: "© OpenStreetMap contributors" });
-  // choropleth under water (lakes stay visible), outlines under the labels
+  map.addSource("streets", { type: "vector", url: tilesUrl, attribution: "© OpenStreetMap" });
+  map.addImage("hatch", hatchImage(), { pixelRatio: 2 });
+  // choropleth under water (lakes stay visible), outlines under the place names
   const labelsFirst = firstLayer(l => l.type === "symbol");
   const before = firstLayer(l => l.id.startsWith("water")) || labelsFirst;
-  for (const [mode, defs] of Object.entries(MODES)) {
-    for (const [lvl, zmin, zmax] of defs) {
-      map.addLayer({ id: `fill-${lvl}`, type: "fill", source: "streets", "source-layer": lvl, minzoom: zmin, maxzoom: zmax,
-        layout: { visibility: "none" }, paint: { "fill-color": NODATA, "fill-opacity": 0.88 } }, before);
-      map.addLayer({ id: `line-${lvl}`, type: "line", source: "streets", "source-layer": lvl, minzoom: zmin, maxzoom: zmax,
-        layout: { visibility: "none" },
-        paint: { "line-color": "#ffffff", "line-opacity": lvl === "muni" || lvl.startsWith("h3") ? 0.45 : 0.8,
-                 "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.3, 10, 0.8] } }, labelsFirst);
-    }
+  for (const [lvl, zmin, zmax] of LEVELS) {
+    map.addLayer({ id: `fill-${lvl}`, type: "fill", source: "streets", "source-layer": lvl, minzoom: zmin, maxzoom: zmax,
+      paint: { "fill-color": NODATA, "fill-opacity": 0.9 } }, before);
+    map.addLayer({ id: `nd-${lvl}`, type: "fill", source: "streets", "source-layer": lvl, minzoom: zmin, maxzoom: zmax,
+      filter: ["==", ["get", "id"], "__none__"], paint: { "fill-pattern": "hatch" } }, before);
+    map.addLayer({ id: `line-${lvl}`, type: "line", source: "streets", "source-layer": lvl, minzoom: zmin, maxzoom: zmax,
+      paint: { "line-color": PAPER, "line-opacity": lvl === "muni" ? 0.55 : 0.9,
+               "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.3, 10, 0.8] } }, labelsFirst);
   }
-  // district outlines when municipalities are shown, state and canton outlines always
+  // district outlines over municipalities, state and canton outlines always
   map.addLayer({ id: "kreis-outline", type: "line", source: "streets", "source-layer": "kreis", minzoom: 8.5,
-    layout: { visibility: "none" }, paint: { "line-color": "#ffffff", "line-width": 1.4 } }, labelsFirst);
+    paint: { "line-color": PAPER, "line-width": 1.6 } }, labelsFirst);
   map.addLayer({ id: "land-outline", type: "line", source: "streets", "source-layer": "land",
-    paint: { "line-color": "#4a4f57", "line-opacity": 0.55, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 10, 1.6] } },
+    paint: { "line-color": "#5c4f42", "line-opacity": 0.6, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 10, 1.6] } },
     labelsFirst);
-  for (const lvl of ALL_LEVELS) {
+  for (const lvl of LEVEL_IDS) {
     map.addLayer({ id: `sel-${lvl}`, type: "line", source: "streets", "source-layer": lvl,
-      filter: ["==", ["get", "id"], "__none__"], paint: { "line-color": "#111", "line-width": 2.2 } }, labelsFirst);
+      filter: ["==", ["get", "id"], "__none__"], paint: { "line-color": INK, "line-width": 2.4 } }, labelsFirst);
   }
 }
 
@@ -264,31 +475,65 @@ function updateLabelLanguage() {
 }
 
 function highlight(lvl, id) {
-  for (const l of ALL_LEVELS) {
+  for (const l of LEVEL_IDS) {
     if (map.getLayer(`sel-${l}`)) map.setFilter(`sel-${l}`, ["==", ["get", "id"], l === lvl ? id : "__none__"]);
   }
 }
 
-// only the level that is actually drawn at the current zoom
-// (queryRenderedFeatures also returns features of layers hidden by their zoom range)
-function activeFillLayers() {
-  const z = map.getZoom();
-  return MODES[state.u].filter(([, zmin, zmax]) => z >= zmin && z < zmax).map(([lvl]) => `fill-${lvl}`);
+// only the level drawn at the current zoom (queryRenderedFeatures also returns layers hidden by zoom)
+function activeLevel() {
+  const z = map ? map.getZoom() : HOME[2];
+  return (LEVELS.find(([, a, b]) => z >= a && z < b) || LEVELS[0])[0];
 }
 
 function updateMap() {
   if (!map || !map.getLayer("fill-land")) return;
-  const expr = colorExpr();
-  for (const lvl of ALL_LEVELS) {
-    const on = MODES[state.u].some(([l]) => l === lvl);
-    map.setLayoutProperty(`fill-${lvl}`, "visibility", on ? "visible" : "none");
-    map.setLayoutProperty(`line-${lvl}`, "visibility", on ? "visible" : "none");
-    if (on) map.setPaintProperty(`fill-${lvl}`, "fill-color", expr);
+  const expr = colorExpr(), p = prop();
+  for (const lvl of LEVEL_IDS) {
+    map.setPaintProperty(`fill-${lvl}`, "fill-color", expr);
+    map.setFilter(`nd-${lvl}`, ["!", ["has", p]]);
   }
-  map.setLayoutProperty("kreis-outline", "visibility", state.u === "admin" ? "visible" : "none");
 }
 
-// ---------- panel ----------
+// =====================================================================
+// Panel
+// =====================================================================
+function storyHtml(text) {
+  return text.replace(/\{(\w+)\|([^}]+)\}/g, (_, key, label) =>
+    FEAT[key] ? `<button class="chip" data-f="${key}" aria-pressed="${state.f === key}">${label}</button>` : label);
+}
+
+function renderStories() {
+  const box = document.getElementById("tab-stories");
+  const list = STORIES.filter(s => !CONFIG || FEAT[s.f]);
+  box.innerHTML = list.map((s, i) => `
+    <div class="story${state.s === s.id ? " open" : ""}" data-id="${s.id}">
+      <button><span class="no">${i + 1}</span><span class="st">${s[lang].t}</span></button>
+      <div class="body">${s[lang].b.map(p => `<p>${storyHtml(p)}</p>`).join("")}</div>
+    </div>`).join("");
+  box.querySelectorAll(".story > button").forEach(b => b.onclick = () => openStory(b.parentElement.dataset.id));
+  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { state.f = b.dataset.f; render(); });
+}
+
+function padding() {
+  return innerWidth > 700 ? { left: 410, top: 20, right: 20, bottom: 20 } : { left: 0, top: 0, right: 0, bottom: innerHeight * 0.52 };
+}
+
+function flyTo([lon, lat, zoom]) {
+  if (!map) return;
+  const mobile = innerWidth <= 700;
+  map.flyTo({ center: [lon, lat], zoom: mobile ? zoom - 0.8 : zoom, padding: padding(), duration: 1600, essential: true });
+}
+
+function openStory(id) {
+  const s = STORIES.find(x => x.id === id);
+  if (state.s === id) { state.s = null; render(); return; }   // click again to close
+  Object.assign(state, { s: id, f: s.f, m: s.m });
+  popup.remove();
+  flyTo(s.view);
+  render();
+}
+
 function fillSelect() {
   const sel = document.getElementById("feature");
   sel.innerHTML = "";
@@ -308,70 +553,101 @@ function fillSelect() {
 
 function updateLegend() {
   const f = FEAT[state.f], t = T[lang];
-  const bar = document.getElementById("bar"), ticks = document.getElementById("ticks");
+  const bar = document.getElementById("bar"), ticks = document.getElementById("ticks"), mark = document.getElementById("avg-mark");
+  document.getElementById("lg-title").textContent = f.label[lang];
+  let avgPos;
   if (state.m === "share") {
+    document.getElementById("lg-sub").textContent = t.lg_share(t.denom[f.denom]);
     bar.style.background = `linear-gradient(to right, ${SHARE_COLORS.join(",")})`;
-    ticks.innerHTML = [0, f.max / 2, f.max].map((v, i) => `<span>${i === 2 ? "≥ " : ""}${pct(v)}</span>`).join("");
+    ticks.innerHTML = [0, f.max / 2, f.max].map((v, i) => `<span style="left:${i * 50}%">${i === 2 ? "≥ " : ""}${pct(v)}</span>`).join("");
+    document.getElementById("ends").innerHTML = `<span>${t.lg_avg_text(pct(f.avg))}</span>`;
+    avgPos = Math.min(1, f.avg / f.max);
   } else {
+    document.getElementById("lg-sub").textContent = t.lg_lq;
     const lo = Math.log(LQ_STOPS[0][0]), hi = Math.log(LQ_STOPS.at(-1)[0]);
-    bar.style.background = `linear-gradient(to right, ${LQ_STOPS.map(([v, c]) => `${c} ${((Math.log(v) - lo) / (hi - lo) * 100).toFixed(1)}%`).join(",")})`;
-    ticks.innerHTML = LQ_STOPS.map(([v], i) => `<span>${i === 0 ? "≤ " : i === LQ_STOPS.length - 1 ? "≥ " : ""}${times(v)}</span>`).join("");
+    const pos = v => (Math.log(v) - lo) / (hi - lo);
+    bar.style.background = `linear-gradient(to right, ${LQ_STOPS.map(([v, c]) => `${c} ${(pos(v) * 100).toFixed(1)}%`).join(",")})`;
+    ticks.innerHTML = LQ_STOPS.map(([v], i) =>
+      `<span style="left:${(pos(v) * 100).toFixed(1)}%">${i === 0 ? "≤ " : i === LQ_STOPS.length - 1 ? "≥ " : ""}${times(v)}</span>`).join("");
+    document.getElementById("ends").innerHTML = `<span>← ${t.ends_lq[0]}</span><span>${t.ends_lq[1]} →</span>`;
+    avgPos = pos(1);
   }
-  document.getElementById("avg").textContent = t.avg(`${pct(f.avg)} ${t.denom[f.denom]}`);
-  document.getElementById("note").innerHTML =
-    (state.m === "share" ? t.note_share : t.note_lq) + " " + (state.u === "admin" ? t.note_units : t.note_units_hex);
+  mark.style.left = `${(avgPos * 100).toFixed(1)}%`;
+  mark.textContent = t.lg_avg;
+  mark.title = t.lg_avg_text(pct(f.avg));
+  document.getElementById("lg-level").textContent = t.levels[activeLevel()];
+  document.getElementById("note").innerHTML = (state.m === "share" ? t.note_share : t.note_lq) + "<br><br>" + t.note_zoom;
 }
 
 function updateTexts() {
+  const t = T[lang];
   document.documentElement.lang = lang;
-  document.title = T[lang].title;
-  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = T[lang][el.dataset.i18n]; });
+  document.title = `${t.title} – ${t.kicker}`;
+  document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n]; });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("#metric button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.m));
-  document.querySelectorAll("#units button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.u));
-  document.getElementById("foot").innerHTML = T[lang].foot(CONFIG ? CONFIG.built : "");
-  if (CONFIG) { fillSelect(); updateLegend(); }
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === state.tab));
+  document.getElementById("tab-stories").hidden = state.tab !== "stories";
+  document.getElementById("tab-explore").hidden = state.tab !== "explore";
+  document.getElementById("about-body").innerHTML = t.about_html(CONFIG ? CONFIG.built : "");
+  if (CONFIG) { renderStories(); fillSelect(); updateLegend(); }
   if (map && popup.isOpen() && lastClick) showPopup(lastClick);
 }
 
 function render() { updateTexts(); updateMap(); updateLabelLanguage(); saveUrl(); }
 
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; safeSet("lang", lang); render(); });
-document.querySelectorAll("#metric button").forEach(b => b.onclick = () => { state.m = b.dataset.v; render(); });
-document.querySelectorAll("#units button").forEach(b => b.onclick = () => { state.u = b.dataset.v; popup.remove(); render(); });
-document.getElementById("feature").onchange = e => { state.f = e.target.value; render(); };
+document.querySelectorAll("#metric button").forEach(b => b.onclick = () => { state.m = b.dataset.v; state.s = null; render(); });
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+document.getElementById("feature").onchange = e => { state.f = e.target.value; state.s = null; render(); };
+document.getElementById("btn-about").onclick = () => document.getElementById("about").showModal();
+document.getElementById("btn-reset").onclick = () => { state.s = null; popup.remove(); flyTo(HOME); render(); };
+document.getElementById("btn-share").onclick = async () => {
+  try { await navigator.clipboard.writeText(location.href); } catch (e) {}
+  const el = document.getElementById("toast");
+  el.textContent = T[lang].copied; el.classList.add("on");
+  setTimeout(() => el.classList.remove("on"), 1600);
+};
 
-// ---------- popup ----------
-const popup = new maplibregl.Popup({ closeButton: true, maxWidth: "300px" });
+// =====================================================================
+// Popup
+// =====================================================================
+const popup = new maplibregl.Popup({ closeButton: true, maxWidth: "310px" });
 let lastClick = null;
 
 function showPopup(e) {
-  const feats = map.queryRenderedFeatures(e.point, { layers: activeFillLayers().filter(id => map.getLayer(id)) });
+  const layers = [`fill-${activeLevel()}`].filter(id => map.getLayer(id));
+  const feats = map.queryRenderedFeatures(e.point, { layers });
   if (!feats.length) { popup.remove(); return; }
   const p = feats[0].properties, lvl = feats[0].layer["source-layer"], f = FEAT[state.f], t = T[lang];
   const r = p["r_" + f.key], s = p["s_" + f.key], q = p["q_" + f.key], tot = p[f.denom];
-  const isHex = lvl.startsWith("h3");
   const rows = [];
   if (r != null) {
-    rows.push(`<div class="pp-row"><span>${t.pp_share}</span><span>${pct(r)} · ${t.pp_of(num(Math.round(r * tot)), num(tot))}</span></div>`);
-    rows.push(`<div class="pp-row"><span>${t.pp_smooth}</span><span>${pct(s)}</span></div>`);
-    rows.push(`<div class="pp-row"><span>${t.pp_lq}</span><span>${times(q)}</span></div>`);
+    const big = state.m === "share" ? `${pct(r)} <small>${t.pp_of(num(Math.round(r * tot)), num(tot))}</small>` : `${times(q)} <small>${t.pp_lq}</small>`;
+    const below = state.m === "lq" && q < 1;
+    rows.push(`<div class="pp-big"${below ? ' style="color:#2f6597"' : ""}>${big}</div>`);
+    if (state.m === "share") {
+      rows.push(`<div class="pp-row"><span>${t.pp_smooth}</span><span>${pct(s)}</span></div>`);
+      rows.push(`<div class="pp-row"><span>${t.pp_lq}</span><span>${times(q)}</span></div>`);
+    } else {
+      rows.push(`<div class="pp-row"><span>${t.pp_share}</span><span>${pct(r)} · ${t.pp_of(num(Math.round(r * tot)), num(tot))}</span></div>`);
+    }
   } else {
     rows.push(`<div class="pp-row"><span>${t.nodata}</span><span></span></div>`);
   }
   const extra = [];
   if (p.top_type) extra.push(`<div class="pp-row"><span>${t.pp_top}</span><span>${p.top_type} (${pct(p.top_type_share, 0)})</span></div>`);
-  if (p.over_type && p.over_type_lq > 1) extra.push(`<div class="pp-row"><span>${t.pp_over}</span><span>${p.over_type} ${times(p.over_type_lq)}</span></div>`);
-  if (p.top_stems) {
-    const list = p.top_stems.split(";").map(x => {
-      const i = x.lastIndexOf(":"), word = x.slice(0, i), q = parseFloat(x.slice(i + 1));
-      return `${word.charAt(0).toUpperCase() + word.slice(1)} <span style="color:var(--muted)">${times(q)}</span>`;
-    });
+  if (p.over_type && p.over_type_lq >= MIN_LQ) extra.push(`<div class="pp-row"><span>${t.pp_over}</span><span>${p.over_type} ${times(p.over_type_lq)}</span></div>`);
+  const list = (p.top_stems || "").split(";").filter(Boolean).map(x => {
+    const i = x.lastIndexOf(":");
+    return [x.slice(0, i), parseFloat(x.slice(i + 1))];
+  }).filter(([, v]) => v >= MIN_LQ).map(([word, v]) => `${word.charAt(0).toUpperCase() + word.slice(1)} <i>${times(v)}</i>`);
+  if (list.length) {
     extra.push(`<div class="pp-sep"></div><div style="color:var(--muted)">${t.pp_names}:</div><div class="pp-names">${list.join(" · ")}</div>`);
   }
   popup.setLngLat(e.lngLat).setHTML(
-    (isHex ? "" : `<div class="pp-name">${p.name ?? ""}</div>`) +
-    `<div class="pp-level">${t.levels[lvl]} · ${num(p.t_all)} ${lang === "de" ? "Straßen" : "streets"}</div>` +
+    `<div class="pp-name">${p.name ?? ""}</div>` +
+    `<div class="pp-level">${t.levels[lvl]} · ${num(p.t_all)} ${t.pp_streets}</div>` +
     `<div class="pp-feat">${f.label[lang]}</div>${rows.join("")}` +
     (extra.length ? `<div class="pp-sep"></div>${extra.join("")}` : "")
   ).addTo(map);
@@ -380,30 +656,37 @@ function showPopup(e) {
 popup.on("close", () => highlight(null, null));
 
 function bindPointer() {
-  for (const lvl of ALL_LEVELS) {
+  for (const lvl of LEVEL_IDS) {
     map.on("mouseenter", `fill-${lvl}`, () => { map.getCanvas().style.cursor = "pointer"; });
     map.on("mouseleave", `fill-${lvl}`, () => { map.getCanvas().style.cursor = ""; });
   }
   map.on("click", e => { lastClick = e; showPopup(e); });
+  map.on("zoomend", () => { if (CONFIG) document.getElementById("lg-level").textContent = T[lang].levels[activeLevel()]; });
 }
 
-// ---------- start ----------
+// =====================================================================
+// Start
+// =====================================================================
 updateTexts();
 const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
   CONFIG = c;
   FEAT = Object.fromEntries(c.features.map(f => [f.key, f]));
   if (!FEAT[state.f]) state.f = c.default;
+  if (state.s && !STORIES.some(s => s.id === state.s)) state.s = null;
 });
 (async () => {
   const style = await loadBaseStyle();
+  const hasView = /map=/.test(location.hash);
   map = new maplibregl.Map({
     container: "map", style,
-    center: [11.2, 49.3], zoom: 5.1, minZoom: 4, maxZoom: 15,
+    center: [HOME[0], HOME[1]], zoom: HOME[2], minZoom: 4, maxZoom: 14,
     hash: "map",
     attributionControl: { compact: true },
   });
+  if (!hasView && innerWidth > 700) map.setPadding(padding());
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-  map.on("load", async () => {
+  // "style.load" rather than "load": the data layers appear even if base map tiles are slow or fail
+  map.once("style.load", async () => {
     await configLoaded;
     addLayers();
     bindPointer();

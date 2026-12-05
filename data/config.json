@@ -1,5 +1,5 @@
 {
- "built": "2026-12-03",
+ "built": "2026-12-05",
  "default": "gasse",
  "features": [
   {
@@ -339,25 +339,13 @@
    "avg": 0.07032
   },
   {
-   "key": "cat_praep",
-   "group": "category",
-   "kind": "category",
-   "denom": "t_all",
-   "label": {
-    "de": "Nur Präposition (An der Kirche …)",
-    "en": "Preposition only (An der Kirche …)"
-   },
-   "max": 0.1617,
-   "avg": 0.07281
-  },
-  {
    "key": "prep",
    "group": "prep",
    "kind": "has_prep",
    "denom": "t_all",
    "label": {
-    "de": "Beginnt mit Präposition (Am, Im …)",
-    "en": "Starts with a preposition (Am, Im …)"
+    "de": "Mit Präposition (Am Hang, An der Kirche …)",
+    "en": "With a preposition (Am Hang, An der Kirche …)"
    },
    "max": 0.272,
    "avg": 0.13162
@@ -450,8 +438,6 @@
  "levels": {
   "land": 42,
   "kreis": 578,
-  "muni": 13822,
-  "h3_5": 2116,
-  "h3_6": 13658
+  "muni": 13822
  }
 }
