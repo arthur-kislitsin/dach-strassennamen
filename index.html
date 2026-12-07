@@ -3,15 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Straßennamen im deutschen Sprachraum</title>
-<meta name="description" content="Straße, Weg oder Gasse? Ein kleiner Atlas der Straßennamen in Deutschland, Österreich und der Deutschschweiz, aus OpenStreetMap.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23f4efe6'/%3E%3Cpath d='M6 22h20M6 16h14M6 10h8' stroke='%23b4521f' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
+<title>Straße, Allee oder Gasse? – Wortatlas der Straßen</title>
+<meta name="description" content="Straße, Allee oder Gasse? Ein Wortatlas der Straßennamen in Deutschland, Österreich und der Deutschschweiz, aus OpenStreetMap.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='7' width='30' height='18' rx='3' fill='%2324509c'/%3E%3Crect x='3' y='9' width='26' height='14' rx='2' fill='none' stroke='%23fff' stroke-width='1.5'/%3E%3C/svg%3E">
 <!-- fonts from Bunny Fonts (GDPR-friendly mirror of Google Fonts, no tracking) -->
 <link rel="preconnect" href="https://fonts.bunny.net">
-<link rel="stylesheet" href="https://fonts.bunny.net/css?family=source-serif-4:400,400i,600,700|source-sans-3:400,600,700&display=swap">
+<link rel="stylesheet" href="https://fonts.bunny.net/css?family=source-serif-4:400,400i,600,700|source-sans-3:400,600,700|barlow-semi-condensed:500,600|barlow-condensed:500,600&display=swap">
 <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://unpkg.com/pmtiles@3.2.1/dist/pmtiles.js"></script>
+<script src="texts.js"></script>
 <style>
   :root {
     --paper: #f4efe6;
@@ -20,9 +21,9 @@
     --muted: #7a6f63;
     --line: #ddd3c4;
     --accent: #b4521f;
-    --accent-soft: #f3e2d3;
     --serif: "Source Serif 4", "Iowan Old Style", Georgia, serif;
     --sans: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --sign: "Barlow Semi Condensed", "Arial Narrow", sans-serif;
     --hatch: repeating-linear-gradient(135deg, #e6dfd2 0 3px, #c9bfae 3px 4px);
   }
   * { box-sizing: border-box; }
@@ -30,41 +31,73 @@
   #map { position: absolute; inset: 0; }
   button { font: inherit; color: inherit; }
 
+  /* ---------- street-name signs ---------- */
+  .sign { --bg: #fff; --fg: #151515; display: inline-flex; align-items: center; justify-content: center; position: relative;
+          background: var(--bg); color: var(--fg); padding: .2em .62em .22em; border-radius: .22em; line-height: 1.1;
+          font: 600 1em var(--sign); letter-spacing: .01em; white-space: nowrap;
+          box-shadow: 0 1px 0 rgba(0,0,0,.08), 0 2px 6px rgba(60,40,20,.14); }
+  .sign::before { content: ""; position: absolute; inset: .12em; border: .07em solid currentColor; border-radius: .14em; pointer-events: none; }
+  /* enamel shine: a light streak runs across the sign on hover, on opening and once over the title */
+  .sign { overflow: hidden; transition: transform .15s, box-shadow .15s; }
+  .sign::after { content: ""; position: absolute; top: -20%; bottom: -20%; left: -70%; width: 45%; pointer-events: none; opacity: 0;
+                 background: linear-gradient(105deg, transparent 0%, rgba(255,255,255,.55) 50%, transparent 100%); transform: skewX(-18deg); }
+  .s-berlin::after, .s-din::after { background: linear-gradient(105deg, transparent 0%, rgba(110,130,160,.28) 50%, transparent 100%); }
+  @keyframes shine { 0% { left: -70%; opacity: 1; } 100% { left: 130%; opacity: 1; } }
+  .signs > button:hover .sign::after, .signs > button.shine .sign::after, h1 .sign.shine::after { animation: shine .8s ease-out; }
+  .s-wien     { --bg: #1c3770; --fg: #fff; font-family: "Barlow Condensed", var(--sign); font-weight: 500; letter-spacing: .03em; }
+  .s-muenchen { --bg: #24509c; --fg: #fff; }
+  .s-zuerich  { --bg: #1f5fb0; --fg: #fff; border-radius: .1em; }
+  .s-zuerich::before { border-radius: .05em; }
+  .s-berlin   { --bg: #fffdf8; --fg: #151515; border-radius: .3em; }
+  .s-berlin::before { border-radius: .2em; }
+  .s-din      { --bg: #fff; --fg: #151515; border-radius: .06em; font-weight: 500; }
+  .s-din::before { border-radius: .02em; }
+
   /* ---------- panel ---------- */
   .panel {
-    position: absolute; z-index: 2; top: 18px; left: 18px; bottom: 18px; width: 380px;
+    position: absolute; z-index: 2; top: 18px; left: 18px; bottom: 18px; width: 384px;
     display: flex; flex-direction: column; background: var(--card);
     border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(60,40,20,.04), 0 10px 30px rgba(60,40,20,.10);
   }
-  .scroll { overflow: auto; padding: 22px 24px 8px; flex: 1; }
-  .kicker { font: 600 11.5px var(--sans); letter-spacing: .14em; text-transform: uppercase; color: var(--accent);
+  .scroll { overflow: auto; padding: 20px 24px 8px; flex: 1; }
+  .kicker { font: 600 13px var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--accent);
             display: flex; justify-content: space-between; align-items: center; }
-  h1 { font: 700 27px/1.12 var(--serif); margin: 8px 0 10px; letter-spacing: -.01em; }
-  .lede { font: 400 16px/1.5 var(--serif); margin: 0 0 18px; color: #3d352d; }
   .lang { display: inline-flex; gap: 2px; }
-  .lang button { border: 0; background: none; font: 600 11.5px var(--sans); letter-spacing: .08em; padding: 2px 5px;
+  .lang button { border: 0; background: none; font: 600 13px var(--sans); letter-spacing: .08em; padding: 3px 6px;
                  cursor: pointer; color: var(--muted); }
   .lang button[aria-pressed="true"] { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 
-  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+  /* the title is one big Munich sign (not a button) */
+  h1 { margin: 12px 0 14px; font-size: 33px; }
+  h1 .sign { display: flex; white-space: normal; text-align: center; line-height: 1.12; padding: .32em .5em .36em; letter-spacing: .005em; }
+  .lede { font: 400 15.5px/1.5 var(--serif); margin: 0 0 16px; color: #3d352d; }
+
+  .tabs { display: flex; gap: 22px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
   .tabs button { border: 0; background: none; padding: 0 0 8px; cursor: pointer; font: 600 13px var(--sans);
                  letter-spacing: .06em; text-transform: uppercase; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; }
   .tabs button[aria-selected="true"] { color: var(--ink); border-color: var(--accent); }
 
-  /* stories */
-  .story { border-bottom: 1px solid var(--line); }
-  .story > button { display: flex; gap: 12px; width: 100%; text-align: left; border: 0; background: none; cursor: pointer; padding: 11px 0; }
-  .story .no { font: 600 15px var(--serif); color: var(--accent); min-width: 16px; }
-  .story .st { font: 600 17px/1.3 var(--serif); }
-  .story:hover .st { color: var(--accent); }
-  .story .body { display: none; padding: 0 0 14px 28px; font: 15.5px/1.55 var(--serif); color: #3d352d; }
-  .story.open .body { display: block; }
-  .story.open .st { color: var(--accent); }
-  .body p { margin: 0 0 8px; }
-  .body .hint { font: italic 14px/1.45 var(--serif); color: var(--muted); }
+  /* story signs: rows on desktop, the open story opens below its row */
+  .signs { display: flex; flex-wrap: wrap; gap: 10px; padding: 2px 0 4px; }
+  .signs > button { flex: none; border: 0; background: none; padding: 0; cursor: pointer; font-size: 20px; transition: transform .15s;
+                    -webkit-tap-highlight-color: transparent; }
+  .signs > button:hover { transform: rotate(-1.5deg) translateY(-1px); }
+  /* pressing pushes the sign in; the open sign stays slightly raised */
+  .signs > button:active .sign { transform: translateY(2px) scale(.95); box-shadow: 0 1px 2px rgba(60,40,20,.2); transition-duration: .06s; }
+  .signs > button[aria-pressed="true"] .sign { outline: 2px solid var(--accent); outline-offset: 3px;
+                                               transform: translateY(-2px); box-shadow: 0 2px 0 rgba(0,0,0,.08), 0 7px 14px rgba(60,40,20,.28); }
+  .signs > button[aria-pressed="true"]:active .sign { transform: translateY(1px) scale(.96); }
+  .story { margin: 8px 0 6px; padding: 14px 0 4px; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .story h2 { font: 600 19px/1.3 var(--serif); margin: 0 0 6px; color: var(--accent); }
+  .story p { font: 15.5px/1.55 var(--serif); margin: 0 0 10px; color: #3d352d; }
   .chip { border: 1px solid var(--accent); background: none; color: var(--accent); border-radius: 3px;
-          font: 600 13.5px var(--sans); padding: 0 6px; cursor: pointer; line-height: 1.5; }
+          font: 600 13.5px var(--sans); padding: 0 6px; cursor: pointer; line-height: 1.5; margin: 0 2px 4px 0; }
   .chip[aria-pressed="true"] { background: var(--accent); color: #fff; }
+  .story figure { margin: 6px 0 8px; }
+  .story img { display: block; width: 100%; max-height: 220px; object-fit: cover; background: #e8e1d5; }
+  .story figcaption { font-size: 11.5px; color: var(--muted); margin-top: 4px; }
+  .story figcaption a { color: inherit; }
+  .hint { font: italic 14px/1.45 var(--serif); color: var(--muted); margin: 10px 0 0; }
 
   /* explore */
   label.field { display: block; font: 600 11.5px var(--sans); text-transform: uppercase; letter-spacing: .1em;
@@ -75,12 +108,13 @@
   .seg button { flex: 1; border: 0; background: none; font: 600 14px var(--sans); padding: 7px 6px; cursor: pointer; color: var(--muted); }
   .seg button + button { border-left: 1px solid var(--line); }
   .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+  .note { font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 14px 0 0; }
+  .note b { color: var(--ink); }
 
   /* legend (always visible at the bottom of the panel) */
-  .legend { border-top: 1px solid var(--line); padding: 14px 24px 12px; background: var(--card); }
-  .lg-title { font: 600 16px/1.3 var(--serif); margin-bottom: 2px; }
-  .lg-sub { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
-  .lg-mode { margin-bottom: 12px; }
+  .legend { border-top: 1px solid var(--line); padding: 12px 24px 10px; background: var(--card); }
+  .lg-title { font: 600 16px/1.3 var(--serif); margin-bottom: 1px; }
+  .lg-sub { font-size: 13px; color: var(--muted); margin-bottom: 8px; }
   .bar-wrap { position: relative; padding-top: 12px; }
   .bar { height: 12px; box-shadow: inset 0 0 0 1px rgba(0,0,0,.06); }
   .avg-mark { position: absolute; top: 0; transform: translateX(-50%); font-size: 10px; color: var(--ink); line-height: 1; }
@@ -90,12 +124,10 @@
   .ticks span:first-child { transform: none; }
   .ticks span:last-child { transform: translateX(-100%); }
   .ends { display: flex; justify-content: space-between; font: italic 13px var(--serif); color: var(--muted); margin-top: 2px; }
-  .lg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+  .lg-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 8px; font-size: 12.5px; color: var(--muted); }
   .swatch { width: 16px; height: 11px; background: var(--hatch); display: inline-block; vertical-align: -1px; margin-right: 6px; border: 1px solid rgba(0,0,0,.08); }
-  .note { font: 13.5px/1.5 var(--sans); color: var(--muted); margin: 14px 0 0; }
-  .note b { color: var(--ink); }
 
-  .actions { display: flex; gap: 16px; border-top: 1px solid var(--line); padding: 10px 24px; font-size: 13px; }
+  .actions { display: flex; gap: 16px; border-top: 1px solid var(--line); padding: 9px 24px; font-size: 13px; }
   .actions button { border: 0; background: none; padding: 0; cursor: pointer; color: var(--muted); text-decoration: underline;
                     text-decoration-color: var(--line); text-underline-offset: 3px; }
   .actions button:hover { color: var(--accent); }
@@ -132,27 +164,41 @@
            padding: 7px 14px; font-size: 13.5px; opacity: 0; transition: opacity .25s; pointer-events: none; }
   .toast.on { opacity: 1; }
 
+  /* ---------- phone: bottom sheet, signs as a swipeable strip ---------- */
   @media (max-width: 700px) {
-    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 52vh; border-width: 1px 0 0; }
-    .scroll { padding: 16px 18px 6px; }
-    h1 { font-size: 21px; margin: 4px 0 6px; }
-    .lede { font-size: 15px; margin-bottom: 12px; }
-    .legend, .actions { padding-left: 18px; padding-right: 18px; }
-    .legend { padding-top: 10px; padding-bottom: 8px; }
+    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 56vh; border-width: 1px 0 0; }
+    .scroll { padding: 12px 16px 6px; }
+    h1 { font-size: 20px; margin: 8px 0 10px; }
+    h1 .sign { display: inline-flex; white-space: nowrap; padding: .22em .6em .26em; }
+    h1 .br { display: none; }
+    .lede { display: none; }
+    .tabs { margin-bottom: 10px; }
+    .signs { flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
+             margin: 0 -16px; padding: 6px 16px 10px; mask-image: linear-gradient(to right, #000 85%, transparent); }
+    .signs::-webkit-scrollbar { display: none; }
+    .signs > button { font-size: 18px; scroll-snap-align: center; }
+    .signs > button:hover { transform: none; }
+    .story { margin-top: 0; border-bottom: 0; }
+    .story img { max-height: 160px; }
+    .legend, .actions { padding-left: 16px; padding-right: 16px; }
+    .legend { padding-top: 8px; padding-bottom: 6px; }
     .lg-sub { display: none; }
-    .maplibregl-ctrl-bottom-right { bottom: 52vh; }
+    .maplibregl-ctrl-bottom-right { bottom: 56vh; }
   }
 </style>
 </head>
-<body>
+<body ontouchstart="">
 <div id="map" role="region" aria-label="Karte"></div>
 
 <aside class="panel">
-  <div class="scroll">
+  <div class="scroll" id="scroll">
     <div class="kicker"><span data-i18n="kicker"></span>
-      <span class="lang" role="group" aria-label="Sprache / Language"><button data-lang="de">DE</button><button data-lang="en">EN</button></span>
+      <span class="lang" role="group" aria-label="Sprache / Language / Язык">
+        <button data-lang="de">DE</button><button data-lang="en">EN</button><button data-lang="ru">RU</button>
+      </span>
     </div>
-    <h1 data-i18n="title"></h1>
+    <!-- the title stays German in every language: it is a street sign -->
+    <h1><span class="sign s-muenchen">Straße, Allee<br class="br"> oder Gasse?</span></h1>
     <p class="lede" data-i18n="lede"></p>
 
     <div class="tabs" role="tablist">
@@ -160,7 +206,10 @@
       <button role="tab" data-tab="explore" data-i18n="tab_explore"></button>
     </div>
 
-    <div id="tab-stories"></div>
+    <div id="tab-stories">
+      <div class="signs" id="signs"></div>
+      <div id="story-slot"></div>
+    </div>
 
     <div id="tab-explore" hidden>
       <label class="field" for="feature" data-i18n="feature"></label>
@@ -177,7 +226,7 @@
   <div class="legend">
     <div class="lg-title" id="lg-title"></div>
     <div class="lg-sub" id="lg-sub"></div>
-    <div class="bar-wrap"><div class="avg-mark" id="avg-mark"></div><div class="bar" id="bar"></div></div>
+    <div class="bar-wrap"><div class="avg-mark" id="avg-mark">Ø</div><div class="bar" id="bar"></div></div>
     <div class="ticks" id="ticks"></div>
     <div class="ends" id="ends"></div>
     <div class="lg-foot"><span><span class="swatch"></span><span data-i18n="nodata"></span></span><span id="lg-level"></span></div>
@@ -197,128 +246,9 @@
 <div class="toast" id="toast"></div>
 
 <script>
-// =====================================================================
-// Texts
-// =====================================================================
-const REPO = "https://github.com/arthur-kislitsin/dach-strassennamen";
-const T = {
-  de: {
-    kicker: "Ein kleiner Atlas",
-    title: "Straße, Weg oder Gasse?",
-    lede: "Wie Straßen im deutschen Sprachraum heißen – in Deutschland, Österreich und der Deutschschweiz, aus über einer Million Straßennamen.",
-    tab_stories: "Geschichten", tab_explore: "Karte erkunden",
-    feature: "Merkmal", metric: "Darstellung",
-    share: "Anteil", lq: "Im Vergleich",
-    nodata: "keine Daten",
-    groups: { type: "Straßentyp", category: "Art des Namens", prep: "Präposition", dim: "Verkleinerte Gasse", spelling: "Schreibung" },
-    lg_share: d => `Anteil ${d}`,
-    lg_lq: "Im Vergleich zum Durchschnitt des Sprachraums",
-    lg_avg: "Ø",
-    lg_avg_text: v => `Durchschnitt: ${v}`,
-    ends_lq: ["seltener", "häufiger"],
-    note_share: "<b>Anteil</b>: welcher Teil der Straßen dieses Merkmal hat. Bei kleinen Gemeinden wird der Wert zum Durchschnitt hin geglättet, damit drei Straßen kein Extrem ergeben.",
-    note_lq: "<b>Im Vergleich</b>: Anteil hier geteilt durch den Anteil im ganzen deutschen Sprachraum (in der Statistik: <i>Lagequotient</i>). ×2 heißt doppelt so häufig, ×0,5 halb so häufig.",
-    note_zoom: "Beim Hineinzoomen: Bundesländer und Kantone → Kreise und Bezirke → Gemeinden. Ein Klick zeigt die Zahlen.",
-    denom: { t_all: "aller Straßen", t_gasse: "der Gassen", t_dim: "der verkleinerten Gassen", t_sp: "der -straße/-strasse-Namen" },
-    levels: { land: "Bundesland / Kanton", kreis: "Kreis / Bezirk", muni: "Gemeinde" },
-    pp_share: "Anteil", pp_smooth: "geglättet", pp_lq: "im Vergleich", pp_of: (n, t) => `${n} von ${t}`,
-    pp_streets: "Straßen",
-    pp_top: "Häufigster Typ", pp_over: "Über dem Durchschnitt", pp_names: "Überdurchschnittlich häufige Namensgeber",
-    about: "Über das Projekt", copy: "Link kopieren", copied: "Link kopiert", reset: "Gesamtansicht",
-    attribution: "© OpenStreetMap-Mitwirkende · Grundkarte © OpenFreeMap, OpenMapTiles",
-    about_html: d => `
-      <h2>Über das Projekt</h2>
-      <p>Dieser Atlas zeigt, mit welchen Wörtern Straßen im deutschen Sprachraum benannt werden: ob eine Straße
-      <i>-straße</i>, <i>-weg</i> oder <i>-gasse</i> heißt, wie man eine kleine Gasse nennt und wo Namen mit einer
-      Präposition beginnen.</p>
-      <h3>Daten</h3>
-      <p>Alle benannten Straßen aus <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), Stand ${d},
-      in Deutschland, Österreich und den deutschsprachigen Kantonen der Schweiz. Gemeinde- und Kreisgrenzen ebenfalls aus OpenStreetMap.</p>
-      <h3>Methode</h3>
-      <p>Jeder Straßenname zählt pro Gemeinde einmal. Der Typ ergibt sich aus der Endung (<i>Lindenstraße</i> → Straße,
-      <i>Kirchgässle</i> → Gasse, verkleinert mit -le). Bei kleinen Gemeinden werden die Anteile zum Durchschnitt hin geglättet.
-      Der Vergleich (<i>Lagequotient</i>) teilt den Anteil vor Ort durch den Anteil im ganzen Sprachraum.</p>
-      <h3>Karte</h3>
-      <p>Artur Kislitsyn · Code und Methode auf <a href="${REPO}">GitHub</a>.
-      Grundkarte: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Schriften: Source Serif 4, Source Sans 3.</p>`,
-  },
-  en: {
-    kicker: "A small atlas",
-    title: "Straße, Weg or Gasse?",
-    lede: "What streets are called across the German-speaking world – in Germany, Austria and German-speaking Switzerland, from more than a million street names.",
-    tab_stories: "Stories", tab_explore: "Explore the map",
-    feature: "Feature", metric: "Show",
-    share: "Share", lq: "Vs. average",
-    nodata: "no data",
-    groups: { type: "Street type", category: "Kind of name", prep: "Preposition", dim: "Diminutive of Gasse", spelling: "Spelling" },
-    lg_share: d => `Share ${d}`,
-    lg_lq: "Compared with the average of the German-speaking area",
-    lg_avg: "Ø",
-    lg_avg_text: v => `Average: ${v}`,
-    ends_lq: ["rarer", "more common"],
-    note_share: "<b>Share</b>: the part of the streets that has this feature. For small municipalities the value is pulled towards the average, so that three streets do not make an extreme.",
-    note_lq: "<b>Vs. average</b>: the share here divided by the share across the whole German-speaking area (in statistics: the <i>location quotient</i>). ×2 means twice as common, ×0.5 half as common.",
-    note_zoom: "Zooming in: states and cantons → districts → municipalities. Click for the numbers.",
-    denom: { t_all: "of all streets", t_gasse: "of lanes (-gasse)", t_dim: "of diminutive lanes", t_sp: "of -straße/-strasse names" },
-    levels: { land: "State / canton", kreis: "District", muni: "Municipality" },
-    pp_share: "Share", pp_smooth: "smoothed", pp_lq: "vs. average", pp_of: (n, t) => `${n} of ${t}`,
-    pp_streets: "streets",
-    pp_top: "Most frequent type", pp_over: "Above average", pp_names: "Name sources above average",
-    about: "About", copy: "Copy link", copied: "Link copied", reset: "Full view",
-    attribution: "© OpenStreetMap contributors · Base map © OpenFreeMap, OpenMapTiles",
-    about_html: d => `
-      <h2>About this project</h2>
-      <p>This atlas shows which words streets are named with across the German-speaking world: whether a street is a
-      <i>-straße</i>, a <i>-weg</i> or a <i>-gasse</i>, what a small lane is called, and where names start with a preposition.</p>
-      <h3>Data</h3>
-      <p>All named streets from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (ODbL), as of ${d},
-      in Germany, Austria and the German-speaking cantons of Switzerland. Municipal and district boundaries also from OpenStreetMap.</p>
-      <h3>Method</h3>
-      <p>Each street name counts once per municipality. The type comes from the ending (<i>Lindenstraße</i> → Straße,
-      <i>Kirchgässle</i> → Gasse, diminutive with -le). For small municipalities shares are pulled towards the average.
-      The comparison (<i>location quotient</i>) divides the local share by the share across the whole area.</p>
-      <h3>Map</h3>
-      <p>Artur Kislitsyn · code and method on <a href="${REPO}">GitHub</a>.
-      Base map: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Fonts: Source Serif 4, Source Sans 3.</p>`,
-  },
-};
-
-// =====================================================================
-// Stories. {key|label} becomes a button that switches the map to that feature.
-// view: [lon, lat, zoom]
-// =====================================================================
-const STORIES = [
-  { id: "gasse", f: "gasse", m: "share", view: [14.2, 48.6, 5.9],
-    de: { t: "Wo die Gasse zu Hause ist",
-          b: ["In den meisten Gegenden Deutschlands ist die Gasse selten. Nach Südosten wird sie häufiger – und in Ostösterreich ist sie Alltag: In Wien enden fast zwei von drei Straßennamen auf -gasse, in Wiener Neustadt noch mehr.",
-              "<span class='hint'>Hineinzoomen und auf eine Gemeinde klicken, um die Zahlen zu sehen.</span>"] },
-    en: { t: "Where the Gasse is at home",
-          b: ["In most of Germany a Gasse (lane) is rare. It becomes more common towards the south-east – and in eastern Austria it is everyday: in Vienna almost two out of three street names end in -gasse, in Wiener Neustadt even more.",
-              "<span class='hint'>Zoom in and click a municipality to see the numbers.</span>"] } },
-  { id: "dim", f: "dim_le", m: "share", view: [10.6, 48.4, 5.6],
-    de: { t: "Gässchen, Gässle, Gässli, Gassl",
-          b: ["Wie man eine kleine Gasse nennt, verrät die Gegend: {dim_chen|-chen} in der Mitte und im Westen, {dim_le|-le} in Baden-Württemberg, {dim_li|-li} in der Schweiz, {dim_l|-l} in Österreich.",
-              "Bayern ist gemischt – Franken, Schwaben und Altbayern folgen jeweils ihrem eigenen Muster."] },
-    en: { t: "Gässchen, Gässle, Gässli, Gassl",
-          b: ["What a small lane is called depends on the region: {dim_chen|-chen} in the centre and west, {dim_le|-le} in Baden-Württemberg, {dim_li|-li} in Switzerland, {dim_l|-l} in Austria.",
-              "Bavaria is mixed – Franconia, Swabia and Old Bavaria each follow their own pattern."] } },
-  { id: "prep", f: "prep", m: "lq", view: [8.0, 50.2, 6.0],
-    de: { t: "Am Hang, Im Winkel, Auf der Höhe",
-          b: ["Manche Straßennamen beginnen mit einer Präposition statt mit einem Namen. Solche Namen häufen sich nicht im Norden, sondern im Westen und in der Mitte Deutschlands: im Saarland, an der Mosel, in der Eifel und im Sauerland."] },
-    en: { t: "Am Hang, Im Winkel, Auf der Höhe",
-          b: ["Some street names start with a preposition – ‘On the slope’, ‘In the corner’. Such names cluster not in the north but in western and central Germany: in Saarland, along the Moselle, in the Eifel and the Sauerland."] } },
-  { id: "ss", f: "sp_ss", m: "share", view: [9.0, 47.6, 6.3],
-    de: { t: "Strasse ohne ß",
-          b: ["In der Schweiz schreibt man kein ß. Auf der Karte ergibt das eine der schärfsten Grenzen: Bahnhofstraße nördlich von Rhein und Bodensee, Bahnhofstrasse südlich davon."] },
-    en: { t: "Strasse without ß",
-          b: ["Swiss German spelling has no ß. On the map this gives one of the sharpest borders: Bahnhofstraße north of the Rhine and Lake Constance, Bahnhofstrasse south of it."] } },
-  { id: "guertel", f: "guertel", m: "lq", view: [15.4, 50.0, 5.7],
-    de: { t: "Ein Gürtel für Wien",
-          b: ["Der Gürtel umschließt in Wien die inneren Bezirke. Als Straßenwort ist -gürtel im deutschen Sprachraum selten – wo es doch vorkommt, lohnt ein Klick, etwa in Forst (Lausitz)."] },
-    en: { t: "A belt for Vienna",
-          b: ["In Vienna the Gürtel (belt) rings the inner districts. As a street word, -gürtel is rare across the German-speaking area – where it does occur, it is worth a click, for example in Forst (Lausitz)."] } },
-];
+// Texts (T) and stories (STORIES) are in texts.js.
 const HOME = [11.0, 49.6, 5.15];
+const DACH = [[5.8, 45.8], [17.2, 55.1]];   // whole German-speaking area: [[west, south], [east, north]]
 
 // =====================================================================
 // Colours: warm = more, blue = less (in both scales)
@@ -327,15 +257,15 @@ const SHARE_COLORS = ["#f6efe2", "#f4d7b0", "#eeb27c", "#dd824b", "#bc5628", "#8
 const LQ_STOPS = [[0.25, "#2f6597"], [0.5, "#94b5d3"], [1, "#efe8dc"], [2, "#efae79"], [4, "#cc5a26"], [8, "#7b2711"]];
 const NODATA = "#e6dfd2";
 const MIN_LQ = 1.5;   // "above average" means at least 1.5 times the average
-
 const PAPER = "#f4efe6", WATER = "#c8d5d7", INK = "#3b2f25";
 
 // layers: [level, minzoom, maxzoom]
 const LEVELS = [["land", 0, 5.5], ["kreis", 5.5, 8.5], ["muni", 8.5, 24]];
 const LEVEL_IDS = LEVELS.map(([l]) => l);
+const MOBILE = () => innerWidth <= 700;
 
 // =====================================================================
-// State (URL ?f=…&m=…&s=…&lang=…, map view in #map=…)
+// State (URL ?s=…&f=…&m=…&lang=…, map view in #map=…)
 // =====================================================================
 const params = new URLSearchParams(location.search);
 let lang = params.get("lang") || safeGet("lang") || "de";
@@ -356,6 +286,7 @@ function saveUrl() {
 const pct = (v, digits) => (v == null ? "–" : new Intl.NumberFormat(lang, { style: "percent", maximumFractionDigits: digits ?? (v < 0.01 ? 2 : 1) }).format(v));
 const num = v => new Intl.NumberFormat(lang).format(v);
 const times = v => "×" + new Intl.NumberFormat(lang, { maximumFractionDigits: v < 10 ? 2 : 1 }).format(v);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 // =====================================================================
 // Base map: OpenFreeMap "Positron" (free, no API key), stripped down to an atlas look:
@@ -453,7 +384,6 @@ function addLayers() {
       paint: { "line-color": PAPER, "line-opacity": lvl === "muni" ? 0.55 : 0.9,
                "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.3, 10, 0.8] } }, labelsFirst);
   }
-  // district outlines over municipalities, state and canton outlines always
   map.addLayer({ id: "kreis-outline", type: "line", source: "streets", "source-layer": "kreis", minzoom: 8.5,
     paint: { "line-color": PAPER, "line-width": 1.6 } }, labelsFirst);
   map.addLayer({ id: "land-outline", type: "line", source: "streets", "source-layer": "land",
@@ -465,7 +395,7 @@ function addLayers() {
   }
 }
 
-// place names of the base map in the interface language (Wien / Vienna)
+// place names of the base map in the interface language (Wien / Vienna / Вена)
 function updateLabelLanguage() {
   if (!map || !map.getStyle()) return;
   const field = ["coalesce", ["get", `name:${lang}`], ["get", `name_${lang}`], ["get", "name"]];
@@ -496,44 +426,86 @@ function updateMap() {
 }
 
 // =====================================================================
-// Panel
+// Stories as street-name signs
 // =====================================================================
-function storyHtml(text) {
-  return text.replace(/\{(\w+)\|([^}]+)\}/g, (_, key, label) =>
+function storyText(text) {
+  return esc(text).replace(/\{(\w+)\|([^}]+)\}/g, (_, key, label) =>
     FEAT[key] ? `<button class="chip" data-f="${key}" aria-pressed="${state.f === key}">${label}</button>` : label);
 }
 
+function photoHtml(p) {
+  if (!p) return "";
+  const t = T[lang];
+  if (p.src) {                                   // own photo from the img/ folder
+    return `<figure><img src="${esc(p.src)}" alt="" loading="lazy" onerror="this.closest('figure').remove()">
+            <figcaption>${t.photo}: ${esc(p.author || "")}</figcaption></figure>`;
+  }
+  const page = "https://commons.wikimedia.org/wiki/File:" + encodeURIComponent(p.file.replace(/ /g, "_"));
+  const src = "https://commons.wikimedia.org/wiki/Special:FilePath/" + encodeURIComponent(p.file.replace(/ /g, "_")) + "?width=640";
+  const who = [p.author, p.license].filter(Boolean).map(esc).join(", ");
+  return `<figure><a href="${page}" target="_blank" rel="noopener"><img src="${src}" alt="" loading="lazy"
+           onerror="this.closest('figure').remove()"></a>
+          <figcaption>${t.photo}: ${who ? who + ", " : ""}<a href="${page}" target="_blank" rel="noopener">${t.commons}</a></figcaption></figure>`;
+}
+
+function storyBox(s) {
+  const tx = s[lang] || s.de;
+  return `<div class="story" id="story"><h2>${esc(tx.t)}</h2>${tx.b.map(p => `<p>${storyText(p)}</p>`).join("")}${photoHtml(s.photo)}</div>`;
+}
+
 function renderStories() {
-  const box = document.getElementById("tab-stories");
-  const list = STORIES.filter(s => !CONFIG || FEAT[s.f]);
-  box.innerHTML = list.map((s, i) => `
-    <div class="story${state.s === s.id ? " open" : ""}" data-id="${s.id}">
-      <button><span class="no">${i + 1}</span><span class="st">${s[lang].t}</span></button>
-      <div class="body">${s[lang].b.map(p => `<p>${storyHtml(p)}</p>`).join("")}</div>
-    </div>`).join("");
-  box.querySelectorAll(".story > button").forEach(b => b.onclick = () => openStory(b.parentElement.dataset.id));
-  box.querySelectorAll(".chip").forEach(b => b.onclick = () => { state.f = b.dataset.f; render(); });
+  const box = document.getElementById("signs"), slot = document.getElementById("story-slot");
+  const list = STORIES.filter(s => FEAT[s.f]);
+  box.innerHTML = list.map(s =>
+    `<button data-id="${s.id}" aria-pressed="${state.s === s.id}" title="${esc((s[lang] || s.de).t)}">` +
+    `<span class="sign s-${s.style}">${esc(s.sign)}</span></button>`).join("");
+  slot.innerHTML = "";
+  const open = list.find(s => s.id === state.s);
+  if (open) {
+    slot.innerHTML = storyBox(open);                         // below all signs (a strip on the phone)
+  } else {
+    slot.innerHTML = `<p class="hint">${lang === "de" ? "Ein Schild anklicken, um die Geschichte zu öffnen." :
+                                       lang === "en" ? "Click a sign to open its story." : "Нажмите на табличку, чтобы открыть историю."}</p>`;
+  }
+  box.querySelectorAll("button[data-id]").forEach(b => b.onclick = () => openStory(b.dataset.id));
+  if (open && justOpened) { box.querySelector(`[data-id="${open.id}"]`)?.classList.add("shine"); justOpened = false; }
+  // buttons in the text switch the feature and, if the story says so, move the map
+  document.querySelectorAll("#story .chip").forEach(b => b.onclick = () => {
+    state.f = b.dataset.f;
+    const v = open && open.chips && open.chips[b.dataset.f];
+    if (v) { popup.remove(); flyTo(v); }
+    render();
+  });
+  if (open && MOBILE()) box.querySelector(`[data-id="${open.id}"]`)?.scrollIntoView({ inline: "center", block: "nearest" });
 }
 
 function padding() {
-  return innerWidth > 700 ? { left: 410, top: 20, right: 20, bottom: 20 } : { left: 0, top: 0, right: 0, bottom: innerHeight * 0.52 };
+  return MOBILE() ? { left: 0, top: 0, right: 0, bottom: innerHeight * 0.56 } : { left: 420, top: 20, right: 20, bottom: 20 };
 }
 
-function flyTo([lon, lat, zoom]) {
+// view: "all" or bounds [[west, south], [east, north]]; the panel is kept out of the frame
+function flyTo(view) {
   if (!map) return;
-  const mobile = innerWidth <= 700;
-  map.flyTo({ center: [lon, lat], zoom: mobile ? zoom - 0.8 : zoom, padding: padding(), duration: 1600, essential: true });
+  const b = view === "all" ? DACH : view;
+  const pad = padding(), extra = 30;
+  map.fitBounds(b, { padding: { top: pad.top + extra, bottom: pad.bottom + extra, left: pad.left + extra, right: pad.right + extra },
+                     duration: 1600, essential: true });
 }
 
+let justOpened = false;
 function openStory(id) {
   const s = STORIES.find(x => x.id === id);
-  if (state.s === id) { state.s = null; render(); return; }   // click again to close
+  if (state.s === id) { state.s = null; render(); return; }   // second click closes
   Object.assign(state, { s: id, f: s.f, m: s.m });
+  justOpened = true;
   popup.remove();
   flyTo(s.view);
   render();
 }
 
+// =====================================================================
+// Explore tab, legend, texts
+// =====================================================================
 function fillSelect() {
   const sel = document.getElementById("feature");
   sel.innerHTML = "";
@@ -545,7 +517,7 @@ function fillSelect() {
       sel.appendChild(groups[f.group]);
     }
     const o = document.createElement("option");
-    o.value = f.key; o.textContent = f.label[lang];
+    o.value = f.key; o.textContent = f.label[lang] || f.label.de;
     groups[f.group].appendChild(o);
   }
   sel.value = state.f;
@@ -554,7 +526,7 @@ function fillSelect() {
 function updateLegend() {
   const f = FEAT[state.f], t = T[lang];
   const bar = document.getElementById("bar"), ticks = document.getElementById("ticks"), mark = document.getElementById("avg-mark");
-  document.getElementById("lg-title").textContent = f.label[lang];
+  document.getElementById("lg-title").textContent = f.label[lang] || f.label.de;
   let avgPos;
   if (state.m === "share") {
     document.getElementById("lg-sub").textContent = t.lg_share(t.denom[f.denom]);
@@ -573,7 +545,6 @@ function updateLegend() {
     avgPos = pos(1);
   }
   mark.style.left = `${(avgPos * 100).toFixed(1)}%`;
-  mark.textContent = t.lg_avg;
   mark.title = t.lg_avg_text(pct(f.avg));
   document.getElementById("lg-level").textContent = t.levels[activeLevel()];
   document.getElementById("note").innerHTML = (state.m === "share" ? t.note_share : t.note_lq) + "<br><br>" + t.note_zoom;
@@ -582,7 +553,7 @@ function updateLegend() {
 function updateTexts() {
   const t = T[lang];
   document.documentElement.lang = lang;
-  document.title = `${t.title} – ${t.kicker}`;
+  document.title = `Straße, Allee oder Gasse? – ${t.kicker}`;
   document.querySelectorAll("[data-i18n]").forEach(el => { el.textContent = t[el.dataset.i18n]; });
   document.querySelectorAll(".lang button").forEach(b => b.setAttribute("aria-pressed", b.dataset.lang === lang));
   document.querySelectorAll("#metric button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === state.m));
@@ -601,13 +572,15 @@ document.querySelectorAll("#metric button").forEach(b => b.onclick = () => { sta
 document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
 document.getElementById("feature").onchange = e => { state.f = e.target.value; state.s = null; render(); };
 document.getElementById("btn-about").onclick = () => document.getElementById("about").showModal();
-document.getElementById("btn-reset").onclick = () => { state.s = null; popup.remove(); flyTo(HOME); render(); };
+document.getElementById("btn-reset").onclick = () => { state.s = null; popup.remove(); flyTo("all"); render(); };
 document.getElementById("btn-share").onclick = async () => {
   try { await navigator.clipboard.writeText(location.href); } catch (e) {}
   const el = document.getElementById("toast");
   el.textContent = T[lang].copied; el.classList.add("on");
   setTimeout(() => el.classList.remove("on"), 1600);
 };
+let lastWide = !MOBILE();
+addEventListener("resize", () => { if (CONFIG && lastWide !== !MOBILE()) { lastWide = !MOBILE(); renderStories(); } });
 
 // =====================================================================
 // Popup
@@ -641,14 +614,14 @@ function showPopup(e) {
   const list = (p.top_stems || "").split(";").filter(Boolean).map(x => {
     const i = x.lastIndexOf(":");
     return [x.slice(0, i), parseFloat(x.slice(i + 1))];
-  }).filter(([, v]) => v >= MIN_LQ).map(([word, v]) => `${word.charAt(0).toUpperCase() + word.slice(1)} <i>${times(v)}</i>`);
+  }).filter(([, v]) => v >= MIN_LQ).map(([word, v]) => `${esc(word.charAt(0).toUpperCase() + word.slice(1))} <i>${times(v)}</i>`);
   if (list.length) {
     extra.push(`<div class="pp-sep"></div><div style="color:var(--muted)">${t.pp_names}:</div><div class="pp-names">${list.join(" · ")}</div>`);
   }
   popup.setLngLat(e.lngLat).setHTML(
-    `<div class="pp-name">${p.name ?? ""}</div>` +
+    `<div class="pp-name">${esc(p.name ?? "")}</div>` +
     `<div class="pp-level">${t.levels[lvl]} · ${num(p.t_all)} ${t.pp_streets}</div>` +
-    `<div class="pp-feat">${f.label[lang]}</div>${rows.join("")}` +
+    `<div class="pp-feat">${esc(f.label[lang] || f.label.de)}</div>${rows.join("")}` +
     (extra.length ? `<div class="pp-sep"></div>${extra.join("")}` : "")
   ).addTo(map);
   highlight(lvl, p.id);
@@ -668,11 +641,12 @@ function bindPointer() {
 // Start
 // =====================================================================
 updateTexts();
+setTimeout(() => document.querySelector("h1 .sign").classList.add("shine"), 700);
 const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
   CONFIG = c;
   FEAT = Object.fromEntries(c.features.map(f => [f.key, f]));
   if (!FEAT[state.f]) state.f = c.default;
-  if (state.s && !STORIES.some(s => s.id === state.s)) state.s = null;
+  if (state.s && !STORIES.some(s => s.id === state.s && FEAT[s.f])) state.s = null;
 });
 (async () => {
   const style = await loadBaseStyle();
@@ -683,7 +657,6 @@ const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
     hash: "map",
     attributionControl: { compact: true },
   });
-  if (!hasView && innerWidth > 700) map.setPadding(padding());
   map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
   // "style.load" rather than "load": the data layers appear even if base map tiles are slow or fail
   map.once("style.load", async () => {
@@ -691,6 +664,10 @@ const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
     addLayers();
     bindPointer();
     render();
+    if (!hasView) {                                         // start with the whole area, clear of the panel
+      const pad = padding();
+      map.fitBounds(DACH, { padding: { top: pad.top + 30, bottom: pad.bottom + 30, left: pad.left + 30, right: pad.right + 30 }, duration: 0 });
+    }
   });
 })();
 </script>

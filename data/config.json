@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05",
+ "built": "2026-12-07",
  "default": "gasse",
  "features": [
   {
@@ -9,7 +9,8 @@
    "denom": "t_all",
    "label": {
     "de": "-straße / -strasse",
-    "en": "-straße (street)"
+    "en": "-straße (street)",
+    "ru": "-straße (улица)"
    },
    "max": 0.7005,
    "avg": 0.44071
@@ -21,7 +22,8 @@
    "denom": "t_all",
    "label": {
     "de": "-weg",
-    "en": "-weg (way)"
+    "en": "-weg (way)",
+    "ru": "-weg (дорога, путь)"
    },
    "max": 0.4833,
    "avg": 0.21112
@@ -33,9 +35,10 @@
    "denom": "t_all",
    "label": {
     "de": "-gasse",
-    "en": "-gasse (lane)"
+    "en": "-gasse (lane)",
+    "ru": "-gasse (переулок)"
    },
-   "max": 0.3992,
+   "max": 0.3925,
    "avg": 0.04429
   },
   {
@@ -45,9 +48,10 @@
    "denom": "t_all",
    "label": {
     "de": "-platz",
-    "en": "-platz (square)"
+    "en": "-platz (square)",
+    "ru": "-platz (площадь)"
    },
-   "max": 0.0436,
+   "max": 0.0393,
    "avg": 0.01772
   },
   {
@@ -57,9 +61,10 @@
    "denom": "t_all",
    "label": {
     "de": "-allee",
-    "en": "-allee (avenue)"
+    "en": "-allee (avenue)",
+    "ru": "-allee (аллея)"
    },
-   "max": 0.0207,
+   "max": 0.0169,
    "avg": 0.00518
   },
   {
@@ -69,9 +74,10 @@
    "denom": "t_all",
    "label": {
     "de": "-ring",
-    "en": "-ring (ring road)"
+    "en": "-ring (ring road)",
+    "ru": "-ring (кольцо)"
    },
-   "max": 0.0231,
+   "max": 0.0211,
    "avg": 0.0079
   },
   {
@@ -81,9 +87,10 @@
    "denom": "t_all",
    "label": {
     "de": "-damm",
-    "en": "-damm (causeway)"
+    "en": "-damm (causeway)",
+    "ru": "-damm (дамба, насыпь)"
    },
-   "max": 0.0132,
+   "max": 0.0098,
    "avg": 0.00254
   },
   {
@@ -93,9 +100,10 @@
    "denom": "t_all",
    "label": {
     "de": "-ufer",
-    "en": "-ufer (riverside)"
+    "en": "-ufer (riverside)",
+    "ru": "-ufer (набережная)"
    },
-   "max": 0.0032,
+   "max": 0.0013,
    "avg": 0.00054
   },
   {
@@ -105,9 +113,10 @@
    "denom": "t_all",
    "label": {
     "de": "-graben",
-    "en": "-graben (moat, ditch)"
+    "en": "-graben (moat, ditch)",
+    "ru": "-graben (ров, канава)"
    },
-   "max": 0.0154,
+   "max": 0.0119,
    "avg": 0.00425
   },
   {
@@ -117,9 +126,10 @@
    "denom": "t_all",
    "label": {
     "de": "-steig",
-    "en": "-steig (steep path)"
+    "en": "-steig (steep path)",
+    "ru": "-steig (крутая тропа)"
    },
-   "max": 0.012,
+   "max": 0.0066,
    "avg": 0.00189
   },
   {
@@ -129,9 +139,10 @@
    "denom": "t_all",
    "label": {
     "de": "-steige",
-    "en": "-steige (steep street)"
+    "en": "-steige (steep street)",
+    "ru": "-steige (крутая улица)"
    },
-   "max": 0.0077,
+   "max": 0.0042,
    "avg": 0.00084
   },
   {
@@ -141,9 +152,10 @@
    "denom": "t_all",
    "label": {
     "de": "-stieg",
-    "en": "-stieg (path)"
+    "en": "-stieg (path)",
+    "ru": "-stieg (тропа)"
    },
-   "max": 0.013,
+   "max": 0.0061,
    "avg": 0.00133
   },
   {
@@ -153,9 +165,10 @@
    "denom": "t_all",
    "label": {
     "de": "-zeile",
-    "en": "-zeile (row)"
+    "en": "-zeile (row)",
+    "ru": "-zeile (ряд домов)"
    },
-   "max": 0.0094,
+   "max": 0.0017,
    "avg": 0.00045
   },
   {
@@ -165,9 +178,10 @@
    "denom": "t_all",
    "label": {
     "de": "-gürtel",
-    "en": "-gürtel (belt road)"
+    "en": "-gürtel (belt road)",
+    "ru": "-gürtel (пояс, кольцевая)"
    },
-   "max": 0.0004,
+   "max": 0.0001,
    "avg": 6e-05
   },
   {
@@ -177,9 +191,10 @@
    "denom": "t_all",
    "label": {
     "de": "-lände",
-    "en": "-lände (riverside quay)"
+    "en": "-lände (riverside quay)",
+    "ru": "-lände (пристань)"
    },
-   "max": 0.0027,
+   "max": 0.0002,
    "avg": 0.00013
   },
   {
@@ -189,9 +204,10 @@
    "denom": "t_all",
    "label": {
     "de": "-reihe",
-    "en": "-reihe (row)"
+    "en": "-reihe (row)",
+    "ru": "-reihe (ряд)"
    },
-   "max": 0.0037,
+   "max": 0.0013,
    "avg": 0.00042
   },
   {
@@ -201,9 +217,10 @@
    "denom": "t_all",
    "label": {
     "de": "-anger",
-    "en": "-anger (village green)"
+    "en": "-anger (village green)",
+    "ru": "-anger (деревенский луг)"
    },
-   "max": 0.0118,
+   "max": 0.0078,
    "avg": 0.0021
   },
   {
@@ -213,9 +230,10 @@
    "denom": "t_all",
    "label": {
     "de": "-kamp",
-    "en": "-kamp (enclosed field)"
+    "en": "-kamp (enclosed field)",
+    "ru": "-kamp (огороженное поле)"
    },
-   "max": 0.0457,
+   "max": 0.0417,
    "avg": 0.00775
   },
   {
@@ -225,9 +243,10 @@
    "denom": "t_all",
    "label": {
     "de": "-twiete",
-    "en": "-twiete (alley)"
+    "en": "-twiete (alley)",
+    "ru": "-twiete (узкий проход)"
    },
-   "max": 0.0015,
+   "max": 0.0006,
    "avg": 0.00032
   },
   {
@@ -237,9 +256,10 @@
    "denom": "t_all",
    "label": {
     "de": "-chaussee",
-    "en": "-chaussee (high road)"
+    "en": "-chaussee (high road)",
+    "ru": "-chaussee (шоссе)"
    },
-   "max": 0.0132,
+   "max": 0.0066,
    "avg": 0.00111
   },
   {
@@ -249,9 +269,10 @@
    "denom": "t_all",
    "label": {
     "de": "-gang",
-    "en": "-gang (passage)"
+    "en": "-gang (passage)",
+    "ru": "-gang (проход)"
    },
-   "max": 0.0052,
+   "max": 0.0019,
    "avg": 0.00061
   },
   {
@@ -261,9 +282,10 @@
    "denom": "t_all",
    "label": {
     "de": "-winkel",
-    "en": "-winkel (corner)"
+    "en": "-winkel (corner)",
+    "ru": "-winkel (угол)"
    },
-   "max": 0.0121,
+   "max": 0.0092,
    "avg": 0.00307
   },
   {
@@ -273,9 +295,10 @@
    "denom": "t_all",
    "label": {
     "de": "-pfad",
-    "en": "-pfad (path)"
+    "en": "-pfad (path)",
+    "ru": "-pfad (тропинка)"
    },
-   "max": 0.0076,
+   "max": 0.0048,
    "avg": 0.00144
   },
   {
@@ -285,9 +308,10 @@
    "denom": "t_all",
    "label": {
     "de": "-markt",
-    "en": "-markt (market)"
+    "en": "-markt (market)",
+    "ru": "-markt (рынок)"
    },
-   "max": 0.0083,
+   "max": 0.0052,
    "avg": 0.0019
   },
   {
@@ -297,9 +321,10 @@
    "denom": "t_all",
    "label": {
     "de": "-bogen",
-    "en": "-bogen (curve)"
+    "en": "-bogen (curve)",
+    "ru": "-bogen (изгиб)"
    },
-   "max": 0.0039,
+   "max": 0.0016,
    "avg": 0.00058
   },
   {
@@ -309,7 +334,8 @@
    "denom": "t_all",
    "label": {
     "de": "Straßenwort (Straße, Weg, Gasse …)",
-    "en": "Street word (Straße, Weg, Gasse …)"
+    "en": "Street word (Straße, Weg, Gasse …)",
+    "ru": "Слово-тип улицы (Straße, Weg, Gasse …)"
    },
    "max": 0.9394,
    "avg": 0.76436
@@ -321,9 +347,10 @@
    "denom": "t_all",
    "label": {
     "de": "Siedlung, Gebäude (Hof, Dorf …)",
-    "en": "Settlement, building (Hof, Dorf …)"
+    "en": "Settlement, building (Hof, Dorf …)",
+    "ru": "Поселение, постройка (Hof, Dorf …)"
    },
-   "max": 0.0641,
+   "max": 0.061,
    "avg": 0.02484
   },
   {
@@ -333,9 +360,10 @@
    "denom": "t_all",
    "label": {
     "de": "Flurname (Berg, Feld, Matt …)",
-    "en": "Field or terrain name (Berg, Feld, Matt …)"
+    "en": "Field or terrain name (Berg, Feld, Matt …)",
+    "ru": "Название угодья (Berg, Feld, Matt …)"
    },
-   "max": 0.1368,
+   "max": 0.1365,
    "avg": 0.07032
   },
   {
@@ -345,7 +373,8 @@
    "denom": "t_all",
    "label": {
     "de": "Mit Präposition (Am Hang, An der Kirche …)",
-    "en": "With a preposition (Am Hang, An der Kirche …)"
+    "en": "With a preposition (Am Hang, An der Kirche …)",
+    "ru": "С предлогом (Am Hang, An der Kirche …)"
    },
    "max": 0.272,
    "avg": 0.13162
@@ -356,10 +385,11 @@
    "kind": "diminutive",
    "denom": "t_gasse",
    "label": {
-    "de": "Verkleinerte Gassen (Gässchen, Gässle …)",
-    "en": "Diminutive lanes (Gässchen, Gässle …)"
+    "de": "Verkleinerte Gassen (Gäßchen, Gässle …)",
+    "en": "Diminutive lanes (Gäßchen, Gässle …)",
+    "ru": "Уменьшительные переулки (Gäßchen, Gässle …)"
    },
-   "max": 0.1597,
+   "max": 0.1236,
    "avg": 0.03746
   },
   {
@@ -368,8 +398,9 @@
    "kind": "dim_suffix",
    "denom": "t_dim",
    "label": {
-    "de": "Gässchen (-chen)",
-    "en": "Gässchen (-chen)"
+    "de": "Gäßchen (-chen)",
+    "en": "Gäßchen (-chen)",
+    "ru": "Gäßchen (-chen)"
    },
    "max": 0.6285,
    "avg": 0.44275
@@ -381,7 +412,8 @@
    "denom": "t_dim",
    "label": {
     "de": "Gässle (-le)",
-    "en": "Gässle (-le)"
+    "en": "Gässle (-le)",
+    "ru": "Gässle (-le)"
    },
    "max": 0.6852,
    "avg": 0.34811
@@ -393,7 +425,8 @@
    "denom": "t_dim",
    "label": {
     "de": "Gässli (-li)",
-    "en": "Gässli (-li)"
+    "en": "Gässli (-li)",
+    "ru": "Gässli (-li)"
    },
    "max": 0.3452,
    "avg": 0.1385
@@ -405,9 +438,10 @@
    "denom": "t_dim",
    "label": {
     "de": "Gassl, Gässl (-l)",
-    "en": "Gassl, Gässl (-l)"
+    "en": "Gassl, Gässl (-l)",
+    "ru": "Gassl, Gässl (-l)"
    },
-   "max": 0.1775,
+   "max": 0.1452,
    "avg": 0.06787
   },
   {
@@ -417,9 +451,10 @@
    "denom": "t_dim",
    "label": {
     "de": "Gasserl (-erl)",
-    "en": "Gasserl (-erl)"
+    "en": "Gasserl (-erl)",
+    "ru": "Gasserl (-erl)"
    },
-   "max": 0.0027,
+   "max": 0.0028,
    "avg": 0.00277
   },
   {
@@ -429,9 +464,10 @@
    "denom": "t_sp",
    "label": {
     "de": "-strasse statt -straße",
-    "en": "-strasse instead of -straße"
+    "en": "-strasse instead of -straße",
+    "ru": "-strasse вместо -straße"
    },
-   "max": 0.9648,
+   "max": 0.9426,
    "avg": 0.0598
   }
  ],
