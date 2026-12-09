@@ -60,6 +60,9 @@
     border: 1px solid var(--line); box-shadow: 0 1px 0 rgba(60,40,20,.04), 0 10px 30px rgba(60,40,20,.10);
   }
   .scroll { overflow: auto; padding: 20px 24px 8px; flex: 1; }
+  /* fade at the bottom while there is more to read below */
+  .scroll.more { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent);
+                 mask-image: linear-gradient(to bottom, #000 calc(100% - 56px), transparent); }
   .kicker { font: 600 13px var(--sans); letter-spacing: .13em; text-transform: uppercase; color: var(--accent);
             display: flex; justify-content: space-between; align-items: center; }
   .lang { display: inline-flex; gap: 2px; }
@@ -180,9 +183,15 @@
     .signs > button:hover { transform: none; }
     .story { margin-top: 0; border-bottom: 0; }
     .story img { max-height: 160px; }
-    .legend, .actions { padding-left: 16px; padding-right: 16px; }
-    .legend { padding-top: 8px; padding-bottom: 6px; }
-    .lg-sub { display: none; }
+    .actions { padding-left: 16px; padding-right: 16px; }
+    .legend { position: fixed; z-index: 3; top: 8px; left: 8px; right: 8px; padding: 6px 10px 4px;
+              border: 1px solid var(--line); box-shadow: 0 4px 14px rgba(60,40,20,.12); }
+    .lg-title { font-size: 13.5px; }
+    .lg-sub, .ends, .lg-foot { display: none; }
+    .bar-wrap { padding-top: 0; }
+    .avg-mark { display: none; }
+    .bar { height: 8px; }
+    .ticks { font-size: 11px; height: 14px; margin-top: 2px; }
     .maplibregl-ctrl-bottom-right { bottom: 56vh; }
   }
 </style>
@@ -229,7 +238,7 @@
     <div class="bar-wrap"><div class="avg-mark" id="avg-mark">Ø</div><div class="bar" id="bar"></div></div>
     <div class="ticks" id="ticks"></div>
     <div class="ends" id="ends"></div>
-    <div class="lg-foot"><span><span class="swatch"></span><span data-i18n="nodata"></span></span><span id="lg-level"></span></div>
+    <div class="lg-foot"><span><span class="swatch"></span><span data-i18n="nodata"></span><span id="lg-absent"><span class="swatch" style="background:#d6d1c9;margin-left:14px"></span><span data-i18n="absent"></span></span></span><span id="lg-level"></span></div>
   </div>
 
   <div class="actions">
@@ -256,6 +265,7 @@ const DACH = [[5.8, 45.8], [17.2, 55.1]];   // whole German-speaking area: [[wes
 const SHARE_COLORS = ["#f6efe2", "#f4d7b0", "#eeb27c", "#dd824b", "#bc5628", "#8a3315", "#58200d"];
 const LQ_STOPS = [[0.25, "#2f6597"], [0.5, "#94b5d3"], [1, "#efe8dc"], [2, "#efae79"], [4, "#cc5a26"], [8, "#7b2711"]];
 const NODATA = "#e6dfd2";
+const ABSENT = "#d6d1c9";   // the word does not occur here (compared view)
 const MIN_LQ = 1.5;   // "above average" means at least 1.5 times the average
 const PAPER = "#f4efe6", WATER = "#c8d5d7", INK = "#3b2f25";
 
@@ -364,7 +374,8 @@ function colorExpr() {
     return ["case", ["has", p], ["interpolate", ["linear"], ["get", p], ...stops], NODATA];
   }
   const stops = LQ_STOPS.flatMap(([v, c]) => [Math.log(v), c]);
-  return ["case", ["has", p], ["interpolate", ["linear"], ["ln", ["max", ["get", p], 0.01]], ...stops], NODATA];
+  return ["case", ["!", ["has", p]], NODATA, ["==", ["get", p], 0], ABSENT,
+          ["interpolate", ["linear"], ["ln", ["get", p]], ...stops]];
 }
 
 function firstLayer(test) { return map.getStyle().layers.find(test)?.id; }
@@ -472,6 +483,7 @@ function renderStories() {
   // buttons in the text switch the feature and, if the story says so, move the map
   document.querySelectorAll("#story .chip").forEach(b => b.onclick = () => {
     state.f = b.dataset.f;
+    if (open && open.chips_m) state.m = open.chips_m;
     const v = open && open.chips && open.chips[b.dataset.f];
     if (v) { popup.remove(); flyTo(v); }
     render();
@@ -480,14 +492,14 @@ function renderStories() {
 }
 
 function padding() {
-  return MOBILE() ? { left: 0, top: 0, right: 0, bottom: innerHeight * 0.56 } : { left: 420, top: 20, right: 20, bottom: 20 };
+  return MOBILE() ? { left: 0, top: 64, right: 0, bottom: innerHeight * 0.56 } : { left: 420, top: 20, right: 20, bottom: 20 };
 }
 
 // view: "all" or bounds [[west, south], [east, north]]; the panel is kept out of the frame
 function flyTo(view) {
   if (!map) return;
   const b = view === "all" ? DACH : view;
-  const pad = padding(), extra = 30;
+  const pad = padding(), extra = MOBILE() ? 8 : 30;
   map.fitBounds(b, { padding: { top: pad.top + extra, bottom: pad.bottom + extra, left: pad.left + extra, right: pad.right + extra },
                      duration: 1600, essential: true });
 }
@@ -501,6 +513,9 @@ function openStory(id) {
   popup.remove();
   flyTo(s.view);
   render();
+  // bring the signs and the opened story into view
+  const signs = document.getElementById("signs");
+  scrollBox.scrollTo({ top: signs.offsetTop - scrollBox.offsetTop - 6, behavior: "smooth" });
 }
 
 // =====================================================================
@@ -545,6 +560,7 @@ function updateLegend() {
     avgPos = pos(1);
   }
   mark.style.left = `${(avgPos * 100).toFixed(1)}%`;
+  document.getElementById("lg-absent").hidden = state.m !== "lq";
   mark.title = t.lg_avg_text(pct(f.avg));
   document.getElementById("lg-level").textContent = t.levels[activeLevel()];
   document.getElementById("note").innerHTML = (state.m === "share" ? t.note_share : t.note_lq) + "<br><br>" + t.note_zoom;
@@ -565,7 +581,7 @@ function updateTexts() {
   if (map && popup.isOpen() && lastClick) showPopup(lastClick);
 }
 
-function render() { updateTexts(); updateMap(); updateLabelLanguage(); saveUrl(); }
+function render() { updateTexts(); updateMap(); updateLabelLanguage(); saveUrl(); requestAnimationFrame(updateFade); }
 
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; safeSet("lang", lang); render(); });
 document.querySelectorAll("#metric button").forEach(b => b.onclick = () => { state.m = b.dataset.v; state.s = null; render(); });
@@ -579,6 +595,13 @@ document.getElementById("btn-share").onclick = async () => {
   el.textContent = T[lang].copied; el.classList.add("on");
   setTimeout(() => el.classList.remove("on"), 1600);
 };
+// show the fade only while there is more text below
+const scrollBox = document.getElementById("scroll");
+function updateFade() {
+  scrollBox.classList.toggle("more", scrollBox.scrollTop + scrollBox.clientHeight < scrollBox.scrollHeight - 6);
+}
+scrollBox.addEventListener("scroll", updateFade, { passive: true });
+addEventListener("resize", updateFade);
 let lastWide = !MOBILE();
 addEventListener("resize", () => { if (CONFIG && lastWide !== !MOBILE()) { lastWide = !MOBILE(); renderStories(); } });
 
@@ -596,12 +619,13 @@ function showPopup(e) {
   const r = p["r_" + f.key], s = p["s_" + f.key], q = p["q_" + f.key], tot = p[f.denom];
   const rows = [];
   if (r != null) {
-    const big = state.m === "share" ? `${pct(r)} <small>${t.pp_of(num(Math.round(r * tot)), num(tot))}</small>` : `${times(q)} <small>${t.pp_lq}</small>`;
+    const big = state.m === "share" ? `${pct(r)} <small>${t.pp_of(num(Math.round(r * tot)), num(tot))}</small>`
+              : r === 0 ? `<small style="font-size:16px">${t.absent}</small>` : `${times(q)} <small>${t.pp_lq}</small>`;
     const below = state.m === "lq" && q < 1;
     rows.push(`<div class="pp-big"${below ? ' style="color:#2f6597"' : ""}>${big}</div>`);
     if (state.m === "share") {
       rows.push(`<div class="pp-row"><span>${t.pp_smooth}</span><span>${pct(s)}</span></div>`);
-      rows.push(`<div class="pp-row"><span>${t.pp_lq}</span><span>${times(q)}</span></div>`);
+      if (r > 0) rows.push(`<div class="pp-row"><span>${t.pp_lq}</span><span>${times(q)}</span></div>`);
     } else {
       rows.push(`<div class="pp-row"><span>${t.pp_share}</span><span>${pct(r)} · ${t.pp_of(num(Math.round(r * tot)), num(tot))}</span></div>`);
     }
@@ -653,7 +677,7 @@ const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
   const hasView = /map=/.test(location.hash);
   map = new maplibregl.Map({
     container: "map", style,
-    center: [HOME[0], HOME[1]], zoom: HOME[2], minZoom: 4, maxZoom: 14,
+    center: [HOME[0], HOME[1]], zoom: HOME[2], minZoom: 3, maxZoom: 14,
     hash: "map",
     attributionControl: { compact: true },
   });
@@ -666,7 +690,8 @@ const configLoaded = fetch("data/config.json").then(r => r.json()).then(c => {
     render();
     if (!hasView) {                                         // start with the whole area, clear of the panel
       const pad = padding();
-      map.fitBounds(DACH, { padding: { top: pad.top + 30, bottom: pad.bottom + 30, left: pad.left + 30, right: pad.right + 30 }, duration: 0 });
+      const e = MOBILE() ? 8 : 30;
+      map.fitBounds(DACH, { padding: { top: pad.top + e, bottom: pad.bottom + e, left: pad.left + e, right: pad.right + e }, duration: 0 });
     }
   });
 })();

@@ -5,6 +5,11 @@
 
 const REPO = "https://github.com/arthur-kislitsin/dach-strassennamen";
 
+// Your own website. Leave empty ("") while there is none: the name is then shown as plain text.
+// As soon as the site exists, put its address here, e.g. "https://kislitsyn.de" – the name becomes a link.
+const SITE = "";
+const byline = name => SITE ? `<a href="${SITE}" target="_blank" rel="noopener">${name}</a>` : name;
+
 const T = {
   de: {
     kicker: "Wortatlas der Straßen",
@@ -13,6 +18,7 @@ const T = {
     feature: "Merkmal", metric: "Darstellung",
     share: "Anteil", lq: "Im Vergleich",
     nodata: "keine Daten",
+    absent: "kommt nicht vor",
     groups: { type: "Straßentyp", category: "Art des Namens", prep: "Präposition", dim: "Verkleinerte Gasse", spelling: "Schreibung" },
     lg_share: d => `Anteil ${d}`,
     lg_lq: "Im Vergleich zum Durchschnitt des Sprachraums",
@@ -38,7 +44,7 @@ const T = {
       <i>Kirchgässle</i> → Gasse, verkleinert mit -le). Kleine Gemeinden und seltene Wörter sind geglättet: Zwei zufällige Treffer machen ein Dorf nicht zum Spitzenreiter. Je seltener ein Wort ist, desto mehr Straßen braucht es, damit es als Eigenheit eines Ortes gilt.
       Der Vergleich (<i>Lagequotient</i>) teilt den Anteil vor Ort durch den Anteil im ganzen Sprachraum.</p>
       <h3>Karte</h3>
-      <p>Artur Kislitsyn · Code und Methode auf <a href="${REPO}">GitHub</a>.
+      <p>${byline("Artur Kislitsyn")} · Code und Methode auf <a href="${REPO}">GitHub</a>.
       Grundkarte: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Fotos: Wikimedia Commons, Urheber jeweils unter dem Bild.</p>`,
   },
 
@@ -49,6 +55,7 @@ const T = {
     feature: "Feature", metric: "Show",
     share: "Share", lq: "Vs. average",
     nodata: "no data",
+    absent: "does not occur",
     groups: { type: "Street type", category: "Kind of name", prep: "Preposition", dim: "Diminutive of Gasse", spelling: "Spelling" },
     lg_share: d => `Share ${d}`,
     lg_lq: "Compared with the average of the German-speaking area",
@@ -74,7 +81,7 @@ const T = {
       <i>Kirchgässle</i> → Gasse, diminutive with -le). Small municipalities and rare words are smoothed: two chance hits do not make a village the leader. The rarer a word, the more streets it takes before it counts as a feature of a place.
       The comparison (<i>location quotient</i>) divides the local share by the share across the whole area.</p>
       <h3>Map</h3>
-      <p>Artur Kislitsyn · code and method on <a href="${REPO}">GitHub</a>.
+      <p>${byline("Artur Kislitsyn")} · code and method on <a href="${REPO}">GitHub</a>.
       Base map: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Photos: Wikimedia Commons, authors under each photo.</p>`,
   },
 
@@ -85,6 +92,7 @@ const T = {
     feature: "Признак", metric: "Показать",
     share: "Доля", lq: "В сравнении",
     nodata: "нет данных",
+    absent: "не встречается",
     groups: { type: "Тип улицы", category: "Вид названия", prep: "Предлог", dim: "Уменьшительные Gasse", spelling: "Написание" },
     lg_share: d => `Доля ${d}`,
     lg_lq: "В сравнении со средним по немецкоязычному пространству",
@@ -110,7 +118,7 @@ const T = {
       <i>Kirchgässle</i> → Gasse, уменьшительное на -le). Маленькие общины и редкие слова сглажены: два случайных совпадения в деревне не делают её лидером. Чем реже слово, тем больше улиц нужно, чтобы считать его особенностью места.
       Сравнение (<i>коэффициент локализации</i>) – это доля в общине, делённая на долю по всему пространству.</p>
       <h3>Карта</h3>
-      <p>Артур Кислицын · код и метод на <a href="${REPO}">GitHub</a>.
+      <p>${byline("Артур Кислицын")} · код и метод на <a href="${REPO}">GitHub</a>.
       Подложка: <a href="https://openfreemap.org">OpenFreeMap</a>, © OpenMapTiles. Фото: Wikimedia Commons, авторы указаны под снимками.</p>`,
   },
 };
@@ -120,7 +128,7 @@ const T = {
 //   style: wien | berlin | din | zuerich      (look of the sign)
 //   f, m:  feature key and map mode (share | lq) shown when the story opens
 //   view:  "all" (whole German-speaking area) or bounds [[west, south], [east, north]]
-//   chips: optional map view for each {key|text} button
+//   chips: optional map view for each {key|text} button; chips_m: map mode they switch to
 //   photo: a photo on Wikimedia Commons: { file: "Name.jpg", author: "...", license: "CC BY-SA 4.0" }
 //          or your own photo from the img/ folder: { src: "img/gasse.jpg", author: "Artur Kislitsyn" }
 //   {key|text} in a text becomes a button that switches the map to that feature
@@ -128,55 +136,56 @@ const T = {
 
 const STORIES = [
   { id: "gasse", sign: "Gasse", style: "wien", f: "gasse", m: "share", view: "all",
-    // map view for each diminutive button in the text
-    chips: { dim_chen: [[5.8, 48.8], [13.0, 52.8]], dim_le: [[7.3, 47.4], [10.7, 49.9]],
+    // map view for each diminutive button in the text; they switch to the compared view
+    chips_m: "lq",
+    chips: { dim_chen: [[5.8, 47.3], [15.2, 55.0]], dim_le: [[7.3, 47.4], [10.7, 49.9]],
              dim_li: [[5.9, 45.8], [10.6, 47.9]], dim_l: [[10.3, 46.3], [17.2, 49.3]] },
-    photo: { file: "Wien Meyrinkgasse Straßenschild.jpg", author: "Funke", license: "CC BY-SA 4.0" },
+    photo: { file: "Kupkagasse Wien Straßenschild.jpg", author: "Funke", license: "CC BY-SA 4.0" },
     de: { t: "Wo die Gasse zu Hause ist",
           b: ["In Österreich endet jeder fünfte Straßenname auf -gasse, in Deutschland nur etwa jeder vierzigste. Am dichtesten ist der Osten Österreichs: In Wien sind es 63 %, in Wiener Neustadt sogar 78 %. Die häufigste Gasse des ganzen Sprachraums ist die Kirchgasse – es gibt sie in 1 270 Gemeinden.",
               "Wie man eine kleine Gasse nennt, folgt den Dialekten: {dim_chen|Gäßchen} mit -chen entspricht dem Mitteldeutschen und der Standardsprache, {dim_le|Gässle} mit -le dem Schwäbischen, {dim_li|Gässli} mit -li dem Schweizerdeutschen, {dim_l|Gassl} mit -l (und -erl) dem Bairischen in Altbayern und Österreich. In Bayern treffen sich drei davon: -chen in Franken, -le in Schwaben, -l in Altbayern."] },
     en: { t: "Where the Gasse is at home",
           b: ["In Austria one street name in five ends in -gasse (lane); in Germany only about one in forty. Eastern Austria is densest: 63 % in Vienna, as much as 78 % in Wiener Neustadt. The most common Gasse of all is the Kirchgasse (Church Lane) – it exists in 1,270 municipalities.",
               "What a small lane is called follows the dialects: {dim_chen|Gäßchen} with -chen matches Central German and the standard language, {dim_le|Gässle} with -le Swabian, {dim_li|Gässli} with -li Swiss German, {dim_l|Gassl} with -l (and -erl) Bavarian in Old Bavaria and Austria. Three of them meet in Bavaria: -chen in Franconia, -le in Swabia, -l in Old Bavaria."] },
-    ru: { t: "Где живёт Gasse",
+    ru: { t: "Где живут на Gasse",
           b: ["В Австрии каждое пятое название улицы оканчивается на -gasse (переулок), в Германии – лишь примерно каждое сороковое. Гуще всего на востоке Австрии: в Вене 63 %, в Винер-Нойштадте даже 78 %. Самый частый переулок всего немецкоязычного пространства – Kirchgasse (Церковный): он есть в 1 270 общинах.",
               "Как называют маленький переулок, зависит от диалекта: {dim_chen|Gäßchen} на -chen соответствует средненемецким говорам и литературному языку, {dim_le|Gässle} на -le – швабскому, {dim_li|Gässli} на -li – швейцарскому немецкому, {dim_l|Gassl} на -l (и -erl) – баварскому в Старой Баварии и Австрии. В самой Баварии встречаются сразу три: -chen во Франконии, -le в Швабии, -l в Старой Баварии."] } },
 
-  { id: "chaussee", sign: "Chaussee", style: "berlin", f: "chaussee", m: "lq", view: [[9.0, 51.3], [15.2, 54.8]],
+  { id: "chaussee", sign: "Chaussee", style: "berlin", f: "chaussee", m: "lq", view: [[7.4, 50.4], [16.8, 55.6]],
     photo: { file: "Buckower Chaussee 20140520 13.jpg", author: null, license: null },
     de: { t: "Die Landstraßen Preußens",
-          b: ["Im späten 18. Jahrhundert begann man in Preußen, befestigte Landstraßen nach französischem Vorbild zu bauen – und nannte sie mit dem französischen Wort Chaussee. Bis heute liegen die meisten Chausseen auf dem Gebiet des früheren Preußens und in den Nachbarländern wie Mecklenburg. In Österreich und der Schweiz gibt es keine einzige. Oft steht das Ziel im Namen: Berliner, Rostocker, Hamburger Chaussee."] },
-    en: { t: "The country roads of Prussia",
-          b: ["In the late 18th century Prussia began to build paved country roads on the French model – and called them by the French word Chaussee. To this day most Chausseen lie on the territory of former Prussia and in neighbouring lands such as Mecklenburg. Austria and Switzerland have not a single one. The name often gives the destination: Berliner, Rostocker, Hamburger Chaussee."] },
+          b: ["Im späten 18. Jahrhundert begann man in Preußen, befestigte Landstraßen zu bauen, und nannte sie Chausseen (von französisch chaussée). Bis heute liegen die meisten Chausseen auf dem Gebiet des früheren Preußens und in den Nachbarländern wie Mecklenburg. In Österreich und der Schweiz gibt es keine einzige. Oft steht das Ziel im Namen: Berliner, Rostocker, Hamburger Chaussee."] },
+    en: { t: "The highways of Prussia",
+          b: ["In the late 18th century Prussia began to build paved highways and called them Chausseen (from French chaussée). To this day most Chausseen lie on the territory of former Prussia and in neighbouring lands such as Mecklenburg. Austria and Switzerland have not a single one. The name often gives the destination: Berliner, Rostocker, Hamburger Chaussee."] },
     ru: { t: "Дороги Пруссии",
-          b: ["В конце XVIII века в Пруссии начали строить мощёные загородные дороги по французскому образцу – и называли их французским словом Chaussee (шоссе). До сих пор большинство из них находится на территории бывшей Пруссии и соседних земель, например Мекленбурга. В Австрии и Швейцарии нет ни одного. Часто в названии стоит пункт назначения: Berliner, Rostocker, Hamburger Chaussee."] } },
+          b: ["В конце XVIII века в Пруссии начали строить мощёные загородные дороги и называли их Chaussee (от французского chaussée). До сих пор большинство из них находится на территории бывшей Пруссии и соседних земель, например Мекленбурга. В Австрии и Швейцарии нет ни одного. Часто в названии стоит пункт назначения: Berliner, Rostocker, Hamburger Chaussee."] } },
 
-  { id: "allee", sign: "Allee", style: "berlin", f: "allee", m: "share", view: "all",
-    photo: { file: "Straßenschild Kastanienallee, Tastrup 2014.jpg", author: "Soenke Rahn", license: null },
+  { id: "allee", sign: "Allee", style: "berlin", f: "allee", m: "lq", view: "all",
+    photo: { file: "Hamburg-St. Pauli Kastanienallee.jpg", author: "Soenke Rahn", license: null },
     de: { t: "Bäume am Straßenrand",
-          b: ["Eine Allee hat Bäume auf beiden Seiten, und der Name verrät oft, welche: Lindenallee (460 Gemeinden), Kastanienallee, Birkenallee, Pappelallee. Spitzenreiter sind Berlin und sein Umland, doch auch viele Städte im Westen haben auffällig viele Alleen."] },
+          b: ["Eine Allee ist oft auf beiden Seiten von Bäumen gesäumt, und der Name verrät häufig die Baumart: Lindenallee (460 Gemeinden), Kastanienallee, Birkenallee, Pappelallee. Spitzenreiter sind Berlin und sein Umland; verbreitet sind Alleen aber auch in vielen Städten im Westen."] },
     en: { t: "Trees along the road",
-          b: ["An Allee (avenue) has trees on both sides, and the name often says which: Lindenallee (lime trees, 460 municipalities), Kastanienallee, Birkenallee, Pappelallee. Berlin and its surroundings lead, but many cities in the west also have a striking number of Alleen."] },
+          b: ["An Allee (avenue) is often lined with trees on both sides, and the name frequently gives the species: Lindenallee (lime trees, 460 municipalities), Kastanienallee, Birkenallee, Pappelallee. Berlin and its surroundings lead; Alleen are also common in many cities in the west."] },
     ru: { t: "Деревья вдоль дороги",
-          b: ["У аллеи деревья растут с обеих сторон, и название часто говорит, какие: Lindenallee (липовая, 460 общин), Kastanienallee, Birkenallee, Pappelallee. Лидеры – Берлин и его окрестности, но и во многих городах на западе аллей заметно много."] } },
+          b: ["У аллеи деревья часто растут с обеих сторон, а название нередко подсказывает породу: Lindenallee (липовая, 460 общин), Kastanienallee, Birkenallee, Pappelallee. Лидируют Берлин и его окрестности; аллеи также распространены во многих городах на западе."] } },
 
-  { id: "damm", sign: "Damm", style: "berlin", f: "damm", m: "lq", view: [[7.0, 51.6], [14.8, 55.0]],
+  { id: "damm", sign: "Damm", style: "berlin", f: "damm", m: "lq", view: [[5.9, 51.1], [15.9, 55.5]],
     photo: { file: "Mühlendamm (Straßenschild, Flensburg), Bild 001.JPG", author: null, license: null },
     de: { t: "Trockenen Fußes durchs Moor",
-          b: ["Ein Damm ist ein aufgeschütteter Weg über Moor, Marsch oder Wasser – daher der Schwerpunkt im flachen Norden, von Hamburg und Bremen bis ins nordwestliche Niedersachsen. Der häufigste Name ist dagegen relativ jung: Am Bahndamm, nach der Bahnstrecke, in 429 Gemeinden."] },
+          b: ["Ein Damm ist ein aufgeschütteter Weg über Moor, Marsch oder Wasser – daher kommen solche Namen vor allem im norddeutschen Tiefland vor. Der häufigste Name ist dagegen relativ jung: Am Bahndamm, nach der Bahnstrecke, in 429 Gemeinden."] },
     en: { t: "Dry-shod across the moor",
-          b: ["A Damm is a raised road across moor, marsh or water – hence its centre in the flat north, from Hamburg and Bremen to north-western Lower Saxony. The most common name, though, is relatively young: Am Bahndamm (by the railway embankment), in 429 municipalities."] },
+          b: ["A Damm is a raised road across moor, marsh or water – so such names are found mainly in the northern lowlands. The most common name, though, is relatively young: Am Bahndamm (by the railway embankment), in 429 municipalities."] },
     ru: { t: "Посуху через болото",
-          b: ["Damm – насыпная дорога через болото, марш или воду; отсюда её центр на плоском севере, от Гамбурга и Бремена до северо-запада Нижней Саксонии. А вот самое частое название относительно молодое: Am Bahndamm («у железнодорожной насыпи»), в 429 общинах."] } },
+          b: ["Damm – насыпная дорога через болото, марш или воду, поэтому такие названия встречаются в основном на низменном севере. А вот самое частое название относительно молодое: Am Bahndamm («у железнодорожной насыпи»), в 429 общинах."] } },
 
   { id: "guertel", sign: "Gürtel", style: "wien", f: "guertel", m: "lq", view: "all",
     photo: { file: "6. Jakominigürtel.jpg", author: "Jacktd", license: null },
     de: { t: "Ein Ring um die Stadt",
-          b: ["Gürtel heißen Ringstraßen um die innere Stadt. Sie entstanden im späten 19. Jahrhundert, als die Städte über ihre alten Grenzen hinauswuchsen – in Wien auf dem Gelände des früheren äußeren Befestigungswalls, in Graz als geplanter Straßenring um die Stadtmitte, in Köln als einer von mehreren Ringen um die Altstadt. Jeder Abschnitt trägt dort einen eigenen Namen, daher gibt es in Graz 18 Gürtel, in Köln 14 und in Wien 12. Anderswo ist das Wort selten und meint meist einen Grüngürtel."] },
+          b: ["Gürtel heißen Ringstraßen um die innere Stadt. Sie entstanden im späten 19. Jahrhundert, als die Städte über ihre alten Grenzen hinauswuchsen – in Wien auf dem Gelände des früheren äußeren Befestigungswalls, in Graz als geplanter Straßenring um die Stadtmitte, in Köln als einer von mehreren Ringen um die Stadt. Jeder Abschnitt trägt dort einen eigenen Namen, daher gibt es in Graz 18 Gürtel, in Köln 14 und in Wien 12."] },
     en: { t: "A ring around the city",
-          b: ["A Gürtel (belt) is a ring road around the inner city. These roads were built in the late 19th century, when cities grew beyond their old limits – in Vienna on the site of the former outer fortification wall, in Graz as a planned ring around the centre, in Cologne as one of several rings around the old town. Each section has its own name, so Graz has 18 Gürtel, Cologne 14 and Vienna 12. Elsewhere the word is rare and usually means a green belt."] },
+          b: ["A Gürtel (belt) is a ring road around the inner city. These roads were built in the late 19th century, when cities grew beyond their old limits – in Vienna on the site of the former outer fortification wall, in Graz as a planned ring around the centre, in Cologne as one of several rings around the city. Each section has its own name, so Graz has 18 Gürtel, Cologne 14 and Vienna 12."] },
     ru: { t: "Кольцо вокруг города",
-          b: ["Гюртель («пояс») – кольцевая улица вокруг внутреннего города. Такие улицы появились в конце XIX века, когда города вырастали за свои старые границы: в Вене – на месте бывшего внешнего оборонительного вала, в Граце – как запланированное кольцо вокруг центра, в Кёльне – как одно из нескольких колец вокруг старого города. Каждый участок там носит своё имя, поэтому в Граце 18 гюртелей, в Кёльне 14, в Вене 12. В других местах слово редкое и обычно означает зелёный пояс."] } },
+          b: ["Гюртель («пояс») – кольцевая улица вокруг внутреннего города. Такие улицы появились в конце XIX века, когда города вырастали за свои старые границы: в Вене – на месте бывшего внешнего оборонительного вала, в Граце – как запланированное кольцо вокруг центра, в Кёльне – как одно из нескольких колец вокруг города. Каждый участок там носит своё имя, поэтому в Граце 18 гюртелей, в Кёльне 14, в Вене 12."] } },
 
   { id: "zeile", sign: "Zeile", style: "wien", f: "zeile", m: "lq", view: [[9.0, 46.5], [17.2, 53.2]],
     photo: { file: "Halker Zeile 20140503 33.jpg", author: null, license: null },
@@ -187,30 +196,30 @@ const STORIES = [
     ru: { t: "Дома в один ряд",
           b: ["Zeile – это ряд домов вдоль улицы. Слово распространено прежде всего в Австрии – и, неожиданно, в Берлине: здесь 116 Zeilen, больше половины всех немецких. Обычно это короткие жилые улочки по всему городу, от Тегеля и Шарлоттенбург-Норда до Лихтенраде и Адлерсхофа."] } },
 
-  { id: "twiete", sign: "Twiete", style: "din", f: "twiete", m: "lq", view: [[7.6, 52.6], [12.2, 55.1]],
+  { id: "twiete", sign: "Twiete", style: "din", f: "twiete", m: "lq", view: [[7.0, 52.3], [12.8, 55.4]],
     photo: { file: "Hamburg-Altona-Nord Domenica-Niehoff-Twiete.jpg", author: "Hinnerk11", license: null },
     de: { t: "Die Gasse des Nordens",
-          b: ["Twiete ist Niederdeutsch und heißt: schmaler Gang zwischen Häusern. Sie kommt fast nur in Hamburg und Schleswig-Holstein vor; im Kreis Pinneberg ist sie 74-mal so häufig wie im Durchschnitt. Meist heißt sie einfach nur Twiete."] },
+          b: ["Twiete ist Niederdeutsch und heißt: schmaler Gang zwischen Häusern. Sie kommt fast nur in Hamburg und Schleswig-Holstein vor; im Kreis Pinneberg ist sie 74-mal so häufig wie im Durchschnitt."] },
     en: { t: "The Gasse of the north",
-          b: ["Twiete is Low German for a narrow passage between houses. It occurs almost only in Hamburg and Schleswig-Holstein; in the district of Pinneberg it is 74 times as common as on average. Most often it is simply called Twiete."] },
+          b: ["Twiete is Low German for a narrow passage between houses. It occurs almost only in Hamburg and Schleswig-Holstein; in the district of Pinneberg it is 74 times as common as on average."] },
     ru: { t: "Северный переулок",
-          b: ["Twiete – нижненемецкое слово: узкий проход между домами. Оно встречается почти только в Гамбурге и Шлезвиг-Гольштейне; в районе Пиннеберг – в 74 раза чаще среднего. Чаще всего улица так и называется – просто Twiete."] } },
+          b: ["Twiete – нижненемецкое слово: узкий переулок между домами. Оно встречается почти только в Гамбурге и Шлезвиг-Гольштейне; в районе Пиннеберг – в 74 раза чаще среднего."] } },
 
   { id: "prep", sign: "Am · Im · An der", style: "din", f: "prep", m: "lq", view: "all",
-    photo: { file: "Straßenschild der Straße Am Sender in Flensburg, Bild 3.JPG", author: "Sönke Rahn", license: null },
+    photo: { file: "", author: "", license: null },
     de: { t: "Am Hang, Im Winkel, An der Kirche",
-          b: ["In Deutschland beginnt jeder siebte Straßenname mit einer Präposition, in Österreich und der Schweiz nur jeder 25. Am häufigsten sind solche Namen im Westen und Südwesten Deutschlands: im Saarland, in Rheinland-Pfalz und in Hessen. Ganz vorn: Am Sportplatz (1 666 Gemeinden), Am Bahnhof, Im Winkel."] },
+          b: ["In Deutschland beginnt jeder siebte Straßenname mit einer Präposition, in Österreich und der Schweiz nur jeder 25. Am häufigsten sind solche Namen im Westen Deutschlands: im Saarland, in Rheinland-Pfalz und in Hessen. Ganz vorn: Am Sportplatz (1 666 Gemeinden), Am Bahnhof, Im Winkel."] },
     en: { t: "Am Hang, Im Winkel, An der Kirche",
-          b: ["In Germany one street name in seven starts with a preposition – ‘On the slope’, ‘In the corner’; in Austria and Switzerland only one in 25. Such names are most common in western and south-western Germany: in Saarland, Rhineland-Palatinate and Hesse. At the top: Am Sportplatz (by the sports ground, 1,666 municipalities), Am Bahnhof, Im Winkel."] },
+          b: ["In Germany one street name in seven starts with a preposition – ‘On the slope’, ‘In the corner’; in Austria and Switzerland only one in 25. Such names are most common in western Germany: in Saarland, Rhineland-Palatinate and Hesse. At the top: Am Sportplatz (by the sports ground, 1,666 municipalities), Am Bahnhof, Im Winkel."] },
     ru: { t: "Am Hang, Im Winkel, An der Kirche",
-          b: ["В Германии каждое седьмое название улицы начинается с предлога («На склоне», «В углу»), в Австрии и Швейцарии – лишь каждое двадцать пятое. Чаще всего такие названия на западе и юго-западе Германии: в Сааре, Рейнланд-Пфальце и Гессене. Лидеры: Am Sportplatz («У стадиона», 1 666 общин), Am Bahnhof, Im Winkel."] } },
+          b: ["В Германии каждое седьмое название улицы начинается с предлога («На склоне», «В углу»), в Австрии и Швейцарии – лишь каждое двадцать пятое. Чаще всего такие названия на западе Германии: в Сааре, Рейнланд-Пфальце и Гессене. Лидеры: Am Sportplatz («У стадиона», 1 666 общин), Am Bahnhof, Im Winkel."] } },
 
   { id: "ss", sign: "Strasse", style: "zuerich", f: "sp_ss", m: "share", view: [[6.0, 46.0], [11.0, 48.6]],
-    photo: { file: "Zürich Bahnhaldenstrasse street sign.jpg", author: "Balise42", license: null },
+    photo: { file: "Fortunagasse (Zürich) Straßenschild.jpg", author: "Looniverse", license: "CC BY-SA 4.0" },
     de: { t: "Strasse ohne ß",
-          b: ["In der Schweiz wird der Buchstabe ß nicht verwendet; statt ß steht ss."] },
+          b: ["In der Schweiz wird der Buchstabe ß nicht verwendet; statt ß steht ss. Die Grenze ist hier deshalb sehr scharf."] },
     en: { t: "Strasse without ß",
-          b: ["The letter ß is not used in Switzerland; ss is written instead."] },
+          b: ["The letter ß is not used in Switzerland; ss is written instead. The border is therefore very sharp here."] },
     ru: { t: "Strasse без ß",
-          b: ["В Швейцарии буква ß не используется – вместо неё пишут ss."] } },
+          b: ["В Швейцарии буква ß не используется – вместо неё пишут ss. Поэтому граница здесь очень чёткая."] } },
 ];

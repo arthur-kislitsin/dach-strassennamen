@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07",
+ "built": "2026-12-09",
  "default": "gasse",
  "features": [
   {
@@ -244,7 +244,7 @@
    "label": {
     "de": "-twiete",
     "en": "-twiete (alley)",
-    "ru": "-twiete (узкий проход)"
+    "ru": "-twiete (узкий переулок)"
    },
    "max": 0.0006,
    "avg": 0.00032
@@ -256,7 +256,7 @@
    "denom": "t_all",
    "label": {
     "de": "-chaussee",
-    "en": "-chaussee (high road)",
+    "en": "-chaussee (highway)",
     "ru": "-chaussee (шоссе)"
    },
    "max": 0.0066,
@@ -454,7 +454,7 @@
     "en": "Gasserl (-erl)",
     "ru": "Gasserl (-erl)"
    },
-   "max": 0.0028,
+   "max": 0.0001,
    "avg": 0.00277
   },
   {
@@ -467,7 +467,7 @@
     "en": "-strasse instead of -straße",
     "ru": "-strasse вместо -straße"
    },
-   "max": 0.9426,
+   "max": 1.0,
    "avg": 0.0598
   }
  ],
