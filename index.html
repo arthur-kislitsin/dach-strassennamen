@@ -15,6 +15,7 @@
 <script src="texts.js"></script>
 <style>
   :root {
+    --sheet: 38vh;          /* phone: height of the bottom sheet (set by the script) */
     --paper: #f4efe6;
     --card: #fbf8f2;
     --ink: #2a241e;
@@ -169,7 +170,9 @@
 
   /* ---------- phone: bottom sheet, signs as a swipeable strip ---------- */
   @media (max-width: 700px) {
-    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: 56vh; border-width: 1px 0 0; }
+    /* bottom sheet: small at first, grows when the text is scrolled; smaller still in "explore" */
+    .panel { top: auto; left: 0; right: 0; bottom: 0; width: auto; height: var(--sheet); border-width: 1px 0 0;
+             transition: height .25s ease; }
     .scroll { padding: 12px 16px 6px; }
     h1 { font-size: 20px; margin: 8px 0 10px; }
     h1 .sign { display: inline-flex; white-space: nowrap; padding: .22em .6em .26em; }
@@ -192,7 +195,7 @@
     .avg-mark { display: none; }
     .bar { height: 8px; }
     .ticks { font-size: 11px; height: 14px; margin-top: 2px; }
-    .maplibregl-ctrl-bottom-right { bottom: 56vh; }
+    .maplibregl-ctrl-bottom-right { bottom: var(--sheet); transition: bottom .25s ease; }
   }
 </style>
 </head>
@@ -270,7 +273,9 @@ const MIN_LQ = 1.5;   // "above average" means at least 1.5 times the average
 const PAPER = "#f4efe6", WATER = "#c8d5d7", INK = "#3b2f25";
 
 // layers: [level, minzoom, maxzoom]
-const LEVELS = [["land", 0, 5.5], ["kreis", 5.5, 8.5], ["muni", 8.5, 24]];
+// on the phone the same area is shown about one zoom level lower, so districts and municipalities appear one level earlier
+const ZSHIFT = innerWidth <= 700 ? 1 : 0;
+const LEVELS = [["land", 0, 5.5 - ZSHIFT], ["kreis", 5.5 - ZSHIFT, 8.5 - ZSHIFT], ["muni", 8.5 - ZSHIFT, 24]];
 const LEVEL_IDS = LEVELS.map(([l]) => l);
 const MOBILE = () => innerWidth <= 700;
 
@@ -395,7 +400,7 @@ function addLayers() {
       paint: { "line-color": PAPER, "line-opacity": lvl === "muni" ? 0.55 : 0.9,
                "line-width": ["interpolate", ["linear"], ["zoom"], 5, 0.3, 10, 0.8] } }, labelsFirst);
   }
-  map.addLayer({ id: "kreis-outline", type: "line", source: "streets", "source-layer": "kreis", minzoom: 8.5,
+  map.addLayer({ id: "kreis-outline", type: "line", source: "streets", "source-layer": "kreis", minzoom: 8.5 - ZSHIFT,
     paint: { "line-color": PAPER, "line-width": 1.6 } }, labelsFirst);
   map.addLayer({ id: "land-outline", type: "line", source: "streets", "source-layer": "land",
     paint: { "line-color": "#5c4f42", "line-opacity": 0.6, "line-width": ["interpolate", ["linear"], ["zoom"], 4, 0.6, 10, 1.6] } },
@@ -492,7 +497,7 @@ function renderStories() {
 }
 
 function padding() {
-  return MOBILE() ? { left: 0, top: 64, right: 0, bottom: innerHeight * 0.56 } : { left: 420, top: 20, right: 20, bottom: 20 };
+  return MOBILE() ? { left: 0, top: 64, right: 0, bottom: innerHeight * SHEET[sheetState()] } : { left: 420, top: 20, right: 20, bottom: 20 };
 }
 
 // view: "all" or bounds [[west, south], [east, north]]; the panel is kept out of the frame
@@ -515,7 +520,8 @@ function openStory(id) {
   render();
   // bring the signs and the opened story into view
   const signs = document.getElementById("signs");
-  scrollBox.scrollTo({ top: signs.offsetTop - scrollBox.offsetTop - 6, behavior: "smooth" });
+  sheetBase = Math.max(0, signs.offsetTop - scrollBox.offsetTop - 6);
+  scrollBox.scrollTo({ top: sheetBase, behavior: "smooth" });
 }
 
 // =====================================================================
@@ -585,7 +591,14 @@ function render() { updateTexts(); updateMap(); updateLabelLanguage(); saveUrl()
 
 document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.lang; safeSet("lang", lang); render(); });
 document.querySelectorAll("#metric button").forEach(b => b.onclick = () => { state.m = b.dataset.v; state.s = null; render(); });
-document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => { state.tab = b.dataset.tab; render(); });
+document.querySelectorAll(".tabs button").forEach(b => b.onclick = () => {
+  state.tab = b.dataset.tab; render();
+  // phone, explore: the sheet is small, so scroll the controls (not the title) into view
+  if (MOBILE() && state.tab === "explore") {
+    const tabs = document.querySelector(".tabs");
+    scrollBox.scrollTo({ top: tabs.offsetTop - scrollBox.offsetTop - 4, behavior: "smooth" });
+  }
+});
 document.getElementById("feature").onchange = e => { state.f = e.target.value; state.s = null; render(); };
 document.getElementById("btn-about").onclick = () => document.getElementById("about").showModal();
 document.getElementById("btn-reset").onclick = () => { state.s = null; popup.remove(); flyTo("all"); render(); };
@@ -599,6 +612,22 @@ document.getElementById("btn-share").onclick = async () => {
 const scrollBox = document.getElementById("scroll");
 function updateFade() {
   scrollBox.classList.toggle("more", scrollBox.scrollTop + scrollBox.clientHeight < scrollBox.scrollHeight - 6);
+  updateSheet();
+}
+
+// phone: height of the bottom sheet as a share of the screen
+const SHEET = { small: 0.38, reading: 0.58, explore: 0.33 };
+let sheetGrown = false, sheetBase = 0;   // sheetBase: where the automatic scroll to a story stopped
+function sheetState() { return state.tab === "explore" ? "explore" : sheetGrown ? "reading" : "small"; }
+function updateSheet() {
+  if (!MOBILE()) return;
+  // grows once the reader scrolls into the text, shrinks again at the top
+  if (state.tab === "stories") {
+    if (!state.s) sheetGrown = false;
+    else if (!sheetGrown && scrollBox.scrollTop > sheetBase + 30) sheetGrown = true;
+    else if (sheetGrown && scrollBox.scrollTop < Math.max(5, sheetBase - 10)) sheetGrown = false;
+  }
+  document.documentElement.style.setProperty("--sheet", `${SHEET[sheetState()] * 100}vh`);
 }
 scrollBox.addEventListener("scroll", updateFade, { passive: true });
 addEventListener("resize", updateFade);

@@ -215,7 +215,7 @@ const STORIES = [
           b: ["В Германии каждое седьмое название улицы начинается с предлога («На склоне», «В углу»), в Австрии и Швейцарии – лишь каждое двадцать пятое. Чаще всего такие названия на западе Германии: в Сааре, Рейнланд-Пфальце и Гессене. Лидеры: Am Sportplatz («У стадиона», 1 666 общин), Am Bahnhof, Im Winkel."] } },
 
   { id: "ss", sign: "Strasse", style: "zuerich", f: "sp_ss", m: "share", view: [[6.0, 46.0], [11.0, 48.6]],
-    photo: { file: "Fortunagasse (Zürich) Straßenschild.jpg", author: "Looniverse", license: "CC BY-SA 4.0" },
+    photo: { file: "Bahnhofstrasse Zuerich.jpg", author: "Looniverse", license: "CC BY-SA 4.0" },
     de: { t: "Strasse ohne ß",
           b: ["In der Schweiz wird der Buchstabe ß nicht verwendet; statt ß steht ss. Die Grenze ist hier deshalb sehr scharf."] },
     en: { t: "Strasse without ß",
