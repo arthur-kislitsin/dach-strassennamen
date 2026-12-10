@@ -7,7 +7,7 @@ const REPO = "https://github.com/arthur-kislitsin/dach-strassennamen";
 
 // Your own website. Leave empty ("") while there is none: the name is then shown as plain text.
 // As soon as the site exists, put its address here, e.g. "https://kislitsyn.de" – the name becomes a link.
-const SITE = "";
+const SITE = "https://arthur-kislitsin.github.io/";
 const byline = name => SITE ? `<a href="${SITE}" target="_blank" rel="noopener">${name}</a>` : name;
 
 const T = {
